@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/ks/Common.js');
 // let KsIndex = require('app/ks/Index.js');
 let KsSearch = require('app/ks/Search.js');
@@ -37,7 +38,7 @@ let task = {
     },
 
     decCount() {
-        Log.log("剩余数量：" + (this.count - 1));
+        console.log("剩余数量：" + (this.count - 1));
         return --this.count;
     },
 
@@ -65,7 +66,7 @@ let task = {
 
 let settingData = machine.getKsSearchUserSettingRate();//commentRate
 settingData.isFirst = false;//首个视频必操作，关闭
-Log.log('settingData', settingData);
+console.log('settingData', settingData);
 
 task.count = settingData.opCount;
 if (!task.count) {
@@ -95,7 +96,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         let tag = UiSelector().className('android.widget.Button').text('点击重播').findOne();
         if (tag) {
             tCommon.click(tag);

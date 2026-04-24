@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let storage = require("common/storage.js");
 let machine = require("common/machine.js");
 let Common = require("app/xhs/Common.js");
@@ -61,7 +62,7 @@ while (true) {
         if (code === 101) {
             // tCommon.closeApp();
             Common.showToast('不在任务时间，休息一会儿');
-            Log.log('不在任务时间，休眠一会儿');
+            console.log('不在任务时间，休眠一会儿');
             Common.backApp();
             //App.notifySuccess('通知', '即将返回到App');
             let hours = config.toker_run_hour;
@@ -76,7 +77,7 @@ while (true) {
         }
         Common.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         Common.backHome();
     }
 }

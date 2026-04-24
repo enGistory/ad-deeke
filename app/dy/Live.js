@@ -29,7 +29,7 @@ let Live = {
     getUserTags() {
         let parent = UiSelector().className('androidx.recyclerview.widget.RecyclerView').isVisibleToUser(true).findOnce();
         if (!parent) {
-            Log.log('找不到观众列表');
+            console.log('找不到观众列表');
             FloatDialogs.toast('找不到观众列表');
             return [];
         }
@@ -45,10 +45,10 @@ let Live = {
     getUsers() {
         let tags = this.getUserTags();
         if (tags.length === 0) {
-            System.sleep(2000);
+            sleep(2000);
             tags = this.getUserTags();
         }
-        Log.log("粉丝列表：" + tags.length);
+        console.log("粉丝列表：" + tags.length);
         return tags;
     },
 
@@ -59,9 +59,9 @@ let Live = {
      */
     getNickname() {
         let userTag = UiSelector().className('android.widget.Button').isVisibleToUser(true).filter(v => {
-            return v.desc() && v.bounds().height() < Device.height() / 10;
+            return v.desc() && v.bounds().height() < device.height / 10;
         }).findOne() || UiSelector().className('android.widget.Button').isVisibleToUser(true).filter(v => {
-            return v.text() && v.bounds().height() < Device.height() / 10;
+            return v.text() && v.bounds().height() < device.height / 10;
         }).findOne();
         return userTag ? (userTag.desc() || userTag.text() || '') : '';
     },
@@ -72,11 +72,11 @@ let Live = {
      */
     intoFansPage() {
         let nickTag = UiSelector().className('android.widget.Button').isVisibleToUser(true).filter(v => {
-            return v.desc() && v.bounds().height() < Device.height() / 10;
+            return v.desc() && v.bounds().height() < device.height / 10;
         }).clickable(true).findOne();
         let res = nickTag.click();
         statistics.viewUser();
-        Log.log('点击弹窗');
+        console.log('点击弹窗');
         Common.sleep(3000 + 1000 * Math.random());
         return res;
     },
@@ -87,7 +87,7 @@ let Live = {
      */
     swipeFansList() {
         let container = UiSelector().className('androidx.recyclerview.widget.RecyclerView').filter(v => {
-            return v.bounds().top > Device.height() / 3;
+            return v.bounds().top > device.height / 3;
         }).scrollable(true).findOne();
 
         if (!container) {
@@ -97,7 +97,7 @@ let Live = {
         let left = container.bounds().left + container.bounds().width() * (0.2 + Math.random() * 0.6);
         let bottom = container.bounds().top + container.bounds().height() * (0.6 + 0.1 * Math.random());
         let top = container.bounds().top + container.bounds().height() * (0.1 + 0.1 * Math.random());
-        return Gesture.swipe(left, bottom, left, top, 200 + 100 * Math.random());
+        return swipe(left, bottom, left, top, 200 + 100 * Math.random());
     },
 
     /**
@@ -108,21 +108,21 @@ let Live = {
     loopClick(times) {
         try {
             let closeTag = UiSelector().desc('关闭').clickable(true).isVisibleToUser(true).filter((v) => {
-                return v && v.bounds() && v.bounds().top > Device.height() / 3 && v.bounds().width > 0 && v.bounds().left > 0;
+                return v && v.bounds() && v.bounds().top > device.height / 3 && v.bounds().width > 0 && v.bounds().left > 0;
             }).findOnce();
             if (closeTag) {
                 closeTag.click();
                 Common.sleep(1000);
             }
 
-            let left = Device.width() * (0.35 + 0.3 * Math.random());
-            let top = Device.height() / 3 + Device.height() / 4 * Math.random();
+            let left = device.width * (0.35 + 0.3 * Math.random());
+            let top = device.height / 3 + device.height / 4 * Math.random();
             for (let i = 0; i < times; i++) {
-                Gesture.press(left, top + i, 100 + 100 * Math.random());
-                System.sleep(200);
+                press(left, top + i, 100 + 100 * Math.random());
+                sleep(200);
             }
         } catch (e) {
-            Log.log(e);
+            console.log(e);
         }
 
         if (!this.getUserCountTag()) {
@@ -184,7 +184,7 @@ let Live = {
         try {
             this.comment(msg, withEmoji);
         } catch (e) {
-            Log.log(e);
+            console.log(e);
         }
     }
 }

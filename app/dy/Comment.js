@@ -49,12 +49,12 @@ const Comment = {
     getBackTag(tag) {
         if (tag) {
             return tag.children().findOne(UiSelector().text('回复').filter(v => {
-                return v.bounds().left > Device.width() / 4;
+                return v.bounds().left > device.width / 4;
             }));
         }
 
         return this.tag.children().findOne(UiSelector().text('回复').filter(v => {
-            return v.bounds().left > Device.width() / 4;
+            return v.bounds().left > device.width / 4;
         }));
     },
 
@@ -166,22 +166,22 @@ const Comment = {
     getList() {
         let moreTag = UiSelector().text('已折叠部分评论').isVisibleToUser(true).findOne();
         if (moreTag) {
-            Log.log('点击展开');
+            console.log('点击展开');
             Common.click(moreTag);
             Common.sleep(3000 + Math.random() * 1500);
         }
 
         let contains = UiSelector().className('android.widget.FrameLayout').filter(v => {
-            return v.desc() && v.bounds().width() >= Device.width() - 10;
+            return v.desc() && v.bounds().width() >= device.width - 10;
         }).isVisibleToUser(true).find();
 
-        Log.log("数量：", contains.length);
+        console.log("数量：", contains.length);
         let contents = [];
         let data = {};
 
         for (let i in contains) {
             this.tag = contains[i];//主要给当前方法使用的，比如下面的this.getIp()方法等
-            Log.log("tag", this.tag);
+            console.log("tag", this.tag);
             data = {
                 tag: contains[i],
                 nickname: this.getNickname(),
@@ -191,9 +191,9 @@ const Comment = {
                 isAuthor: this.isAuthor(),
                 ip: this.getIp(),
             }
-            Log.log("Data", data);
+            console.log("Data", data);
             if (data.nickname === false) {
-                Log.log('评论区nickname无');
+                console.log('评论区nickname无');
                 continue;
             }
 
@@ -242,7 +242,7 @@ const Comment = {
      */
     backMsg(data, msg) {
         let backTag = this.getBackTag(data.tag);
-        Log.log(backTag.bounds());
+        console.log(backTag.bounds());
         Common.click(backTag);
         Common.sleep(2500 + 500 * Math.random());
 
@@ -252,7 +252,7 @@ const Comment = {
 
         if (!iptTag) {
             Common.back(1, 1000);
-            Log.log('没有找到输入框');
+            console.log('没有找到输入框');
             return true;
         }
         iptTag.setText(msg);
@@ -281,14 +281,14 @@ const Comment = {
         }).findOne();
 
         //获取是否评论图片
-        Log.log("带图评论概率：" + storage.get("setting_comment_with_photo", "int"));
+        console.log("带图评论概率：" + storage.get("setting_comment_with_photo", "int"));
         if (storage.get("setting_comment_with_photo", "int") > Math.random() * 100) {
             this.commentImage();
             iptTag.click();
             Common.sleep(100);
         }
 
-        Log.log('msg', msg);
+        console.log('msg', msg);
         iptTag.setText(msg);
         Common.sleep(500 + Math.random() * 1000);
 
@@ -301,9 +301,9 @@ const Comment = {
         iptTag = UiSelector().className('android.widget.EditText').isVisibleToUser(true).filter(v => {
             return v.isEditable();
         }).findOne();
-        if (iptTag && iptTag.bounds().top < Device.height() * 2 / 3) {
+        if (iptTag && iptTag.bounds().top < device.height * 2 / 3) {
             Common.back();
-            Log.log("点击失败：返回");
+            console.log("点击失败：返回");
         }
 
         Common.sleep(1000 + 1000 * Math.random());
@@ -316,7 +316,7 @@ const Comment = {
      */
     commentImage() {
         let imgTag = UiSelector().desc('表情').isVisibleToUser(true).findOne();
-        Log.log("表情呢", imgTag);
+        console.log("表情呢", imgTag);
         imgTag.click();
         Common.sleep(1500 + 1000 * Math.random());
 
@@ -352,9 +352,9 @@ const Comment = {
         let opCount = 5;
 
         while (true) {
-            Log.log('获取评论列表-开始');
+            console.log('获取评论列表-开始');
             let comments = this.getList();
-            Log.log('获取到了评论列表：' + comments.length);
+            console.log('获取到了评论列表：' + comments.length);
             if (comments.length === 0) {
                 break;
             }
@@ -367,22 +367,22 @@ const Comment = {
                     continue;
                 }
 
-                Log.log('是否作者？', comment.isAuthor, comment.nickname);
+                console.log('是否作者？', comment.isAuthor, comment.nickname);
                 if (comment.nickname === meNickname || comment.isAuthor) {
-                    Log.log('作者或者自己忽略');
+                    console.log('作者或者自己忽略');
                     continue;
                 }
 
                 rps = 0;//只要有一个不在列表，则清零
                 contains.push(comment.nickname);
 
-                Log.log('赞评论了哦', comment.tag);
+                console.log('赞评论了哦', comment.tag);
                 try {
                     this.clickZan(comment);
                     Common.sleep(1000 + 1000 * Math.random());
                     // statistics.zanComment();//赞评论数量加1
                 } catch (e) {
-                    Log.log(e);
+                    console.log(e);
                 }
 
                 zanCount--;
@@ -398,16 +398,16 @@ const Comment = {
             }
 
             if (rps >= 2 || opCount <= 0) {
-                Log.log(rps + ':' + opCount);
+                console.log(rps + ':' + opCount);
                 break;
             }
 
-            Log.log('滑动评论');
+            console.log('滑动评论');
             this.swipeTop();
             Common.sleep(2000 + 1000 * Math.random());
         }
 
-        Log.log('返回了哦');
+        console.log('返回了哦');
         Common.sleep(300);
         Common.back();
 

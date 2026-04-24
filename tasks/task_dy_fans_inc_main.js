@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common.js');
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -34,14 +35,14 @@ let task = {
 
     testTask(settingData) {
         //首先进入点赞页面
-        Log.log(settingData);
+        console.log(settingData);
         DyIndex.intoMyPage();
         this.me = {
             nickname: DyUser.isCompany() ? DyUser.getDouyin() : DyUser.getNickname(),
             douyin: DyUser.getDouyin(),
         }
 
-        Log.log(JSON.stringify({
+        console.log(JSON.stringify({
             '账号：': this.me.douyin,
             '昵称：': this.me.nickname,
         }));
@@ -69,7 +70,7 @@ let task = {
 
 let settingData = machine.getFansIncSettingRate();//weilan31045
 
-Log.log('settingData', settingData);
+console.log('settingData', settingData);
 //重新计算百分比
 
 let count = settingData.task_dy_fans_inc_head_zan_rate + settingData.task_dy_fans_inc_video_zan_rate + settingData.task_dy_fans_inc_comment_rate + settingData.task_dy_fans_inc_collection_rate;
@@ -83,7 +84,7 @@ settingData.task_dy_fans_inc_comment_rate = (settingData.task_dy_fans_inc_commen
 settingData.task_dy_fans_inc_collection_rate = (settingData.task_dy_fans_inc_collection_rate / count) * 100;
 
 console.log(machine.getMsg(0));
-Log.log('settingData', settingData);
+console.log('settingData', settingData);
 
 task.remark = tCommon.getRemark(settingData.task_dy_fans_inc_accounts);
 if (task.remark) {
@@ -94,7 +95,7 @@ let tmp = settingData.task_dy_fans_inc_accounts.split("\n");
 tCommon.openApp();
 Engines.executeScript("unit/dialogClose.js"); //开启线程  自动关闭弹窗
 System.setAccessibilityMode('fast');//快速模式
-Log.log('日志开始', tmp);
+console.log('日志开始', tmp);
 task.log();
 
 while (true) {
@@ -107,7 +108,7 @@ while (true) {
             tCommon.sleep(3000);
         }
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

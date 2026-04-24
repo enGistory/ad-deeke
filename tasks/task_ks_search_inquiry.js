@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/ks/Common.js');
 let KsIndex = require('app/ks/Index.js');
 let KsSearch = require('app/ks/Search.js');
@@ -15,7 +16,7 @@ let task = {
     count: 10,
     run(keyword, kws) {
         this.kws = tCommon.splitKeyword(kws);
-        Log.log('keyword', keyword, this.count, this.kws);
+        console.log('keyword', keyword, this.count, this.kws);
         return this.testTask(keyword);
     },
 
@@ -54,7 +55,7 @@ let task = {
         tCommon.sleep(5000);
         while (true) {
             if (KsVideo.isLiving()) {
-                Log.log('直播');
+                console.log('直播');
                 tCommon.sleep(2000 + Math.random() * 2000);
                 KsVideo.next();
                 tCommon.sleep(2000);
@@ -66,7 +67,7 @@ let task = {
             let commentCount = KsVideo.getCommentCount();
 
             if (machine.get('task_ks_search_inquiry_' + nickname + "_" + title, 'bool') || commentCount <= 0) {
-                Log.log('重复视频');
+                console.log('重复视频');
                 tCommon.sleep(2000 + Math.random() * 2000);
                 KsVideo.next();
                 tCommon.sleep(2000);
@@ -79,7 +80,7 @@ let task = {
 
             //刷视频
             let sleepSec = (20 - 10 * Math.random());
-            Log.log('休眠' + sleepSec + 's');
+            console.log('休眠' + sleepSec + 's');
             tCommon.sleep(sleepSec * 1000);//最后减去视频加载时间  和查询元素的时间
 
             let tag = UiSelector().isVisibleToUser(true).filter(v => {
@@ -87,7 +88,7 @@ let task = {
             }).findOne();
 
             if (tag) {
-                Log.log('弹窗', tag);
+                console.log('弹窗', tag);
                 tCommon.click(tag);
                 tCommon.sleep(1500 + Math.random() * 1500);
             }
@@ -96,9 +97,9 @@ let task = {
             tCommon.sleep(3000);
             let rpCount = 0;
             while (true) {
-                Log.log('获取评论列表-开始');
+                console.log('获取评论列表-开始');
                 let comments = KsComment.getList();
-                Log.log('获取到了评论列表：' + comments.length);
+                console.log('获取到了评论列表：' + comments.length);
                 if (comments.length === 0) {
                     break;
                 }
@@ -106,14 +107,14 @@ let task = {
                 let contains = [];
                 let rp = 0;
                 for (let i in comments) {
-                    Log.log('title', comments[i].nickname, comments[i].content);
+                    console.log('title', comments[i].nickname, comments[i].content);
                     if (contains.indexOf(comments[i].nickname + '_' + comments[i].content) !== -1) {
                         rp++;
                         continue;
                     }
                     contains.push(comments[i].nickname + '_' + comments[i].content);
                     let ctn = this.contains(comments[i].content);
-                    Log.log('ctn', ctn);
+                    console.log('ctn', ctn);
                     if (!ctn) {
                         continue;
                     }
@@ -133,16 +134,16 @@ let task = {
                     try {
                         KsComment.intoUserPage(comments[i]);
                     } catch (e) {
-                        Log.log('跳转用户页失败');
+                        console.log('跳转用户页失败');
                         continue;
                     }
-                    //Log.log(comment);
-                    Log.log('进入用户主页-2');
+                    //console.log(comment);
+                    console.log('进入用户主页-2');
                     let userNickname;
                     try {
                         userNickname = KsUser.getNickname();////////操作   进入用户主页
                     } catch (e) {
-                        Log.log(e, '继续');
+                        console.log(e, '继续');
                         if (e.toString().indexOf('找不到昵称') !== -1) {
                             continue;
                         }
@@ -151,7 +152,7 @@ let task = {
                     let md5User = Encrypt.md5(nickname + userNickname);
                     if (machine.get('task_ks_toker_comment_user_' + md5User, 'bool')) {
                         tCommon.back();
-                        Log.log('重复用户');
+                        console.log('重复用户');
                         continue;
                     }
                     machine.set('task_ks_toker_comment_user_' + md5User, true);
@@ -170,15 +171,15 @@ let task = {
                         let msg = this.getMsg(0, KsVideo.getContent());
                         if (msg) {
                             KsVideo.openComment(!!KsVideo.getCommentCount());
-                            Log.log('开启评论窗口');
+                            console.log('开启评论窗口');
                             KsComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                            Log.log('评论了');
+                            console.log('评论了');
                             tCommon.back(2, 800);
                         } else {
                             tCommon.back();//从视频页面到用户页面
                         }
                     } else {
-                        Log.log('未进入视频');
+                        console.log('未进入视频');
                     }
 
                     tCommon.back();
@@ -188,14 +189,14 @@ let task = {
                 if (rp === comments.length) {
                     rpCount++;
                     if (rpCount >= 3) {
-                        Log.log('rp', rp, rpCount);
+                        console.log('rp', rp, rpCount);
                         break;
                     }
                 } else {
                     rpCount = 0;
                 }
 
-                Log.log('滑动评论');
+                console.log('滑动评论');
                 tCommon.swipeCommentListOp();
                 tCommon.sleep(2000);
             }
@@ -225,7 +226,7 @@ if (!kws) {
 
 task.count = machine.get('task_ks_search_inquiry_count', 'int');
 
-Log.log("count: " + task.count);
+console.log("count: " + task.count);
 if (!Access.isMediaProjectionEnable()) {
     FloatDialogs.show('温馨提示', '请打开主界面侧边栏，开启“图色查找”权限');
     System.exit();
@@ -249,7 +250,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

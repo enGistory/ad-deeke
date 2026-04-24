@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/ks/Common");
 let tMessageNew = require("app/ks/MessageNew");
 let storage = require("common/storage");
@@ -17,7 +18,7 @@ let task = {
     },
 
     run(config) {
-        Log.log('run---');
+        console.log('run---');
         if (tMessageNew.intoMessage()) {
             tMessageNew.readMessage(config);
         }
@@ -39,22 +40,22 @@ if (!storage.get('setting_baidu_wenxin_switch', 'bool')) {
 
 System.setAccessibilityMode('fast');
 task.log();
-Log.log('config', config);
+console.log('config', config);
 while (true) {
     try {
         tCommon.openApp();
         //task.log();
         task.run(config);
-        Log.log('开始休眠');
+        console.log('开始休眠');
     } catch (e) {
-        Log.log('全局异常');
-        Log.log(e);
+        console.log('全局异常');
+        console.log(e);
     }
 
     task.backApp();
     tCommon.sleep(5000);//休眠10秒
 
-    Log.log('开始执行核心功能');
+    console.log('开始执行核心功能');
     if (config.ai_back_comment_run_other_fun == 0) {
         tCommon.sleep(config.ai_back_minitue * 60 * 1000);
         continue;
@@ -62,19 +63,19 @@ while (true) {
 
     let endTime = Date.parse(new Date()) / 1000 + config.ai_back_minitue * 60;
     let file = ['tasks/task_ks_toker.js', 'tasks/task_ks_toker_city.js', 'tasks/task_ks_search_user.js'][config.ai_back_comment_run_other_fun - 1];
-    Log.log('开始执行');
+    console.log('开始执行');
     Engines.executeScript(file);
-    Log.log('执行过了');
+    console.log('执行过了');
     do {
-        Log.log('时间判断', Date.parse(new Date()) / 1000, endTime)
+        console.log('时间判断', Date.parse(new Date()) / 1000, endTime)
         if (Date.parse(new Date()) / 1000 >= endTime) {
             Engines.closeOther();//关闭其他线程
-            Log.log('中断其他线程');
+            console.log('中断其他线程');
             tCommon.backHome();
             break;
         }
-        Log.log('开始判断');
+        console.log('开始判断');
         tCommon.sleep(60 * 1000);//一分钟后判断
     } while (true);
-    Log.log('又开始执行了');
+    console.log('又开始执行了');
 }

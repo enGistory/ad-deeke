@@ -52,7 +52,7 @@ let MessageNew = {
             Common.sleep(3000 + 2000 * Math.random());
             return res;
         } catch (e) {
-            Log.log('滑动失败', e);
+            console.log('滑动失败', e);
             return false;
         }
     },
@@ -69,7 +69,7 @@ let MessageNew = {
             if (headerTag) {
                 return false;
             }
-            return v.bounds().left <= Device.width() - v.bounds().right;
+            return v.bounds().left <= device.width - v.bounds().right;
         }).isVisibleToUser(true).find();
 
         if (tags.length === 0) {
@@ -100,8 +100,8 @@ let MessageNew = {
         if (msg === null) {
             return;//没有消息标签，可能不是私信
         }
-        Log.log('msg', msg);
-        Log.log('粉丝之间的消息处理');
+        console.log('msg', msg);
+        console.log('粉丝之间的消息处理');
         if (!config.ai_back_friend_private_switch) {
             return;
         }
@@ -120,13 +120,13 @@ let MessageNew = {
             let tags = UiSelector().className('android.view.ViewGroup').clickable(true).filter(v => {
                 return !!v.desc();
             }).isVisibleToUser(true).find();
-            Log.log('互动消息', tags.length);
+            console.log('互动消息', tags.length);
             for (let i in tags) {
                 if (msgCount-- <= 0) {
                     return true;
                 }
 
-                Log.log('评论或者回复', tags[i].desc());
+                console.log('评论或者回复', tags[i].desc());
                 if (tags[i].desc().indexOf('评论') == -1 && tags[i].desc().indexOf('回复') == -1) {
                     continue;
                 }
@@ -143,29 +143,29 @@ let MessageNew = {
 
                 //谢谢您[比心][比心][比心] 8小时前
                 let msg = tags[i].desc().substring(index + length, lastIndex);
-                Log.log('回复内容', msg);
+                console.log('回复内容', msg);
                 //msg = this.dealMsg(msg);
-                Log.log('结果', msg);
+                console.log('结果', msg);
                 let backTag = tags[i].children().findOne(UiSelector().className('android.widget.TextView').text('回复评论').isVisibleToUser(true))
                 if (!backTag) {
                     continue;
                 }
 
                 Common.click(backTag);
-                System.sleep(2000 + 1000 * Math.random());
+                sleep(2000 + 1000 * Math.random());
 
                 let iptTag = UiSelector().className('android.widget.EditText').filter(v => {
                     return v.isEditable();
                 }).isVisibleToUser(true).findOne();
                 if (!iptTag) {
-                    Log.log('没有输入框');
+                    console.log('没有输入框');
                     continue;
                 }
                 iptTag.setText(this.getMsg(1, msg));
                 Common.sleep(500 + 500 * Math.random());
                 let btnTag = UiSelector().className('android.widget.TextView').isVisibleToUser(true).text('发送').findOne();
                 btnTag.parent().click();
-                System.sleep(3000 + 2000 * Math.random());
+                sleep(3000 + 2000 * Math.random());
             }
 
             if (msgCount-- <= 0) {
@@ -175,7 +175,7 @@ let MessageNew = {
             if (!Common.swipeMessageDetailsList()) {
                 return true;
             }
-            System.sleep(1000 + 1000 * Math.random());
+            sleep(1000 + 1000 * Math.random());
         }
     },
 
@@ -183,7 +183,7 @@ let MessageNew = {
         while (true) {
             let tags = UiSelector().className('android.widget.Button').isVisibleToUser(true).descContains('关注').find();
             if (tags.length === 0) {
-                Log.log('没有关注用户');
+                console.log('没有关注用户');
                 return false;
             }
 
@@ -191,16 +191,16 @@ let MessageNew = {
                 let backFocusButton = tags[i].children().findOne(UiSelector().className('android.widget.Button').textContains('回关'));
                 if (backFocusButton) {
                     backFocusButton.click();
-                    Log.log('点击回关');
-                    System.sleep(1000 + 2000 * Math.random());
+                    console.log('点击回关');
+                    sleep(1000 + 2000 * Math.random());
                     tags[i].click();
-                    System.sleep(3000 + 1000 * Math.random());
+                    sleep(3000 + 1000 * Math.random());
                     User.privateMsg(this.getMsg(0) + "\n请留下联系方式");
-                    System.sleep(1000);
+                    sleep(1000);
                     Common.back();
-                    System.sleep(1000 + 500 * Math.random());
+                    sleep(1000 + 500 * Math.random());
                     if (num-- <= 0) {
-                        Log.log('关注处理完了');
+                        console.log('关注处理完了');
                         return true;
                     }
                 }
@@ -220,10 +220,10 @@ let MessageNew = {
      * @returns {boolean}
      */
     readMessage(config, noScrollTop = false) {
-        Log.log('开始阅读消息');
+        console.log('开始阅读消息');
         while (!noScrollTop && this.scrollCount-- > 0) {
             this.scroll(true);
-            System.sleep(1000 + 500 * Math.random());
+            sleep(1000 + 500 * Math.random());
         }
 
         let k = 0;
@@ -232,16 +232,16 @@ let MessageNew = {
         try {
             System.setAccessibilityMode('!fast');
             while (rrr-- > 0) {
-                System.sleep(1000 + 500 * Math.random());
+                sleep(1000 + 500 * Math.random());
                 let tags = UiSelector().className('android.widget.Button').clickable(true).filter(v => {
-                    return v.bounds().width() > Device.width() - 10;
+                    return v.bounds().width() > device.width - 10;
                 }).find();
 
-                Log.log('tags', tags);
+                console.log('tags', tags);
                 let opCount = 0;
                 for (let i in tags) {
                     let countTag = tags[i].children().findOne(UiSelector().className('android.widget.TextView').textMatches(/^\d+$/).filter(v => {
-                        return v.bounds().left > Device.width() * 0.8;
+                        return v.bounds().left > device.width * 0.8;
                     }));
 
                     let tvTitle = Common.id('tv_title').filter(v => {
@@ -249,25 +249,25 @@ let MessageNew = {
                     }).findOne();
 
                     if (!tvTitle || !tvTitle.text()) {
-                        Log.log('没有消息标题');
+                        console.log('没有消息标题');
                         continue;
                     }
 
                     if (!countTag && tvTitle.text().indexOf('陌生人消息') == -1) {
-                        Log.log('没有消息');
+                        console.log('没有消息');
                         continue;
                     }
 
-                    Log.log('tvTitle', tvTitle.text(), countTag ? countTag.text() : 0);
+                    console.log('tvTitle', tvTitle.text(), countTag ? countTag.text() : 0);
 
                     if (tvTitle.text().indexOf('互动消息,') == 0) {
-                        Log.log('互动消息处理');
+                        console.log('互动消息处理');
                         if (!config.ai_back_comment_switch) {
                             continue;
                         }
                         let num = Common.numDeal(countTag.text()) || 5;
                         tags[i].click();
-                        System.sleep(3000 + 2000 * Math.random());
+                        sleep(3000 + 2000 * Math.random());
                         opCount++;
                         this.interact(num);
                         Common.back();
@@ -276,13 +276,13 @@ let MessageNew = {
                     }
 
                     if (!noScrollTop && tvTitle.text().indexOf('陌生人消息') != -1) {
-                        Log.log('陌生人消息处理');
+                        console.log('陌生人消息处理');
                         if (!config.ai_back_private_switch) {
                             continue;
                         }
                         opCount++;
                         tags[i].click();
-                        System.sleep(2500 + 2000 * Math.random());
+                        sleep(2500 + 2000 * Math.random());
                         this.readMessage(config, true);
                         Common.back();
                         Common.sleep(1000);
@@ -290,21 +290,21 @@ let MessageNew = {
                         break;
                     }
 
-                    Log.log('私信或者未知的tag', tags[i]);//这里统一当做私信来处理
+                    console.log('私信或者未知的tag', tags[i]);//这里统一当做私信来处理
                     //如果是私信，则回复
                     //tags[i].click();
                     Common.click(tags[i], 0.2);
-                    System.sleep(2000 + 1500 * Math.random());
+                    sleep(2000 + 1500 * Math.random());
                     let sureTag = UiSelector().className('android.widget.Button').clickable(true).desc('确认聊天').findOne() || UiSelector().className('android.widget.Button').clickable(true).text('确认聊天').findOne();
                     if (sureTag) {
                         sureTag.click();
                         Common.sleep(2200);
                     }
 
-                    Log.log('输入框');
+                    console.log('输入框');
                     opCount++;
                     let iptTag = UiSelector().className('android.widget.EditText').isVisibleToUser(true).findOne();
-                    Log.log(iptTag);
+                    console.log(iptTag);
                     if (!iptTag) {
                         Common.sleep(2000);
                         if (!iptTag) {
@@ -316,14 +316,14 @@ let MessageNew = {
                     this.backMsg(config);
                     Common.back();
                     Common.sleep(1500 + 500 * Math.random());
-                    Log.log('返回一次');//这里不执行break，防止对方也是AI，导致卡死在某个回复上
+                    console.log('返回一次');//这里不执行break，防止对方也是AI，导致卡死在某个回复上
                     break;
                 }
 
                 k++;
                 if (opCount > 0) {
                     //处理了列表，则继续，而不是返回
-                    Log.log('处理过消息，继续');
+                    console.log('处理过消息，继续');
                     continue;
                 }
 
@@ -332,7 +332,7 @@ let MessageNew = {
                 }
             }
         } catch (e) {
-            Log.log(e.message, e);
+            console.log(e.message, e);
         }
 
         //滑动回去

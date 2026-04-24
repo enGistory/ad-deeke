@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyUser = require("app/dy/User");
 let DySearch = require("app/dy/Search");
@@ -52,7 +53,7 @@ let task = {
     testTask(input, sleepSecond) {
         //首先进入页面
         let commentKw = tCommon.splitKeyword(input);
-        Log.log('评论关键词：', commentKw);
+        console.log('评论关键词：', commentKw);
         let videoConfig = this.filterConfig();
         let title = storage.get('task_dy_toker_live_video_title');
         DyIndex.intoSearchPage();
@@ -70,12 +71,12 @@ let task = {
             privateRate = storage.get('task_dy_toker_live_video_private_rate', 'int') / rateCount;
         }
 
-        Log.log('总的点赞：', rateCount, zanCommentRate, focuRate);
+        console.log('总的点赞：', rateCount, zanCommentRate, focuRate);
         while (true) {
             tCommon.sleep(4000 + Math.random() * 2000);
             //看看是不是直播
             if (DyVideo.isLiving()) {
-                Log.log('直播，下一个');
+                console.log('直播，下一个');
                 DyVideo.next();
                 continue;
             }
@@ -84,7 +85,7 @@ let task = {
             let commentCount = DyVideo.getCommentCount();
             statistics.viewVideo();
             if (commentCount === 0 || this.contents.includes(title)) {
-                Log.log('下一个视频');
+                console.log('下一个视频');
                 DyVideo.next();
                 continue;
             }
@@ -99,46 +100,46 @@ let task = {
                 if (comments.length == 0) {
                     DyComment.closeCommentWindow();
                     tCommon.sleep(1000);
-                    Log.log('没有评论内容');
+                    console.log('没有评论内容');
                     break;
                 }
 
                 for (let k in comments) {
                     if (firstComment && Math.random() * 100 <= storage.get('task_dy_toker_live_video_comment_first_comment_rate', 'int')) {
                         DyComment.backMsg(comments[k], this.getMsg(0, comments[k].content).msg);
-                        Log.log('首评');
+                        console.log('首评');
                         tCommon.sleep(1000);
                         comments = DyComment.getList();
                         firstComment = false;
                         continue;
                     }
                     firstComment = false;
-                    Log.log('comments[k]', comments[k]);
+                    console.log('comments[k]', comments[k]);
                     if (!comments[k]) {
                         continue;
                     }
 
                     if (!comments[k]['content'] || !this.includesKw(comments[k]['content'], commentKw) || this.nicknames.includes(comments[k].nickname)) {
-                        Log.log('数据：', comments[k]['content'], commentKw, this.nicknames.includes(comments[k].nickname));
+                        console.log('数据：', comments[k]['content'], commentKw, this.nicknames.includes(comments[k].nickname));
                         continue;
                     }
 
                     if (machine.get('task_dy_toker_video_' + comments[k].nickname, 'bool')) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
 
-                    Log.log('找到了关键词', comments[k]['content']);
+                    console.log('找到了关键词', comments[k]['content']);
                     let opRate = Math.random();
                     if (opRate <= zanCommentRate) {
                         try {
-                            Log.log('点赞');
+                            console.log('点赞');
                             if (!DyComment.isZan()) {
                                 DyComment.clickZan(comments[k]);
                                 tCommon.sleep(1000 + 1000 * Math.random());
                             }
                         } catch (e) {
-                            Log.log('异常处理：', e);
+                            console.log('异常处理：', e);
                             continue;
                         }
                     } else {
@@ -150,7 +151,7 @@ let task = {
                                 DyUser.privateMsg(this.getMsg(1).msg);
                             } else {
                                 DyUser.focus();
-                                Log.log('关注');
+                                console.log('关注');
                             }
 
                             tCommon.sleep(1000 + 1000 * Math.random());
@@ -163,11 +164,11 @@ let task = {
                     tCommon.sleep(sleepSecond * 1000);
                 }
 
-                Log.log('下一页评论');
+                console.log('下一页评论');
                 if (!tCommon.swipeCommentListOp()) {
                     tCommon.back();
                     tCommon.sleep(1000);
-                    Log.log('评论扫描完了');
+                    console.log('评论扫描完了');
                     break;
                 }
                 tCommon.sleep(1500 + 500 * Math.random());
@@ -176,14 +177,14 @@ let task = {
             let retryCount = 3;
             while (retryCount-- > 0) {
                 if (!UiSelector().text('搜索').findOne()) {
-                    Log.log('找不到视频的搜索，返回');
+                    console.log('找不到视频的搜索，返回');
                     tCommon.back();
                     tCommon.sleep(1500 + 500 * Math.random());
                     continue;
                 }
                 break;
             }
-            Log.log('下一个视频');
+            console.log('下一个视频');
             this.contents.push(title);
             DyVideo.next();
         }
@@ -198,7 +199,7 @@ if (!machine.get('task_dy_toker_live_video_title')) {
 
 
 let input = machine.get('task_dy_toker_live_video_comment_keyword');
-Log.log("input内容：" + machine.get('task_dy_toker_live_video_comment_keyword', 'string'));
+console.log("input内容：" + machine.get('task_dy_toker_live_video_comment_keyword', 'string'));
 if (!input) {
     FloatDialogs.show('请输入评论关键词');
     System.exit();
@@ -228,7 +229,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
     }
 }

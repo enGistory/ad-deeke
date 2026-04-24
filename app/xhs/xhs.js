@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let storage = require("common/storage.js");
 let Common = require("app/xhs/Common.js");
 let Index = require("app/xhs/Index.js");
@@ -31,7 +32,7 @@ let xhs = {
         return 0;
     },
     run(getMsg) {
-        Log.log(this.config);
+        console.log(this.config);
         if (this.config.isCity) {
             Index.intoCity();
         } else {
@@ -53,7 +54,7 @@ let xhs = {
                 }).isVisibleToUser(true).find();
 
                 if (!UiSelector().className('android.widget.ImageView').desc('菜单').isVisibleToUser(true).findOne()) {
-                    Log.log('没有返回到主界面， 返回');
+                    console.log('没有返回到主界面， 返回');
                     Common.back();
                     Common.sleep(1000);
                     continue;
@@ -61,7 +62,7 @@ let xhs = {
 
                 for (let i = 0; i < containers.length; i++) {
                     if (!UiSelector().className('android.widget.ImageView').desc('菜单').isVisibleToUser(true).findOne()) {
-                        Log.log('没有返回到主界面， 返回');
+                        console.log('没有返回到主界面， 返回');
                         Common.back();
                         Common.sleep(1000);
                         continue;
@@ -70,7 +71,7 @@ let xhs = {
                     let tag = containers[i];
                     let title = Index.getTitle(tag.desc());
                     if (titles.indexOf(title) != -1) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
 
@@ -80,12 +81,12 @@ let xhs = {
                     }
 
                     Common.sleep(this.config.opWait / 2 + this.config.opWait * Math.random());
-                    Log.log('tag', tag, tag.desc());
+                    console.log('tag', tag, tag.desc());
                     let type = Index.getType(tag.desc());//0笔记，1视频
-                    Log.log('类型是：', type == 0 ? '笔记' : '视频', type);
+                    console.log('类型是：', type == 0 ? '笔记' : '视频', type);
 
                     if (this.config.keywords && !Common.containsWord(this.config.keywords, title)) {
-                        Log.log('关键词不符合');
+                        console.log('关键词不符合');
                         continue;
                     }
 
@@ -95,7 +96,7 @@ let xhs = {
                     //进入 笔记或者视频 操作  这里不直接点击tag，因为这样会点击到“赞”或者“用户头像“
                     if (!Index.intoNote(tag, type)) {
                         //没有进入成功，继续
-                        Log.log('没有进入成功');
+                        console.log('没有进入成功');
                         continue;
                     }
 
@@ -115,15 +116,15 @@ let xhs = {
                         if (this.config.toker_view_video_ip) {
                             let ipTag = UiSelector().className('android.view.View').descMatches(/\d+[\u4e00-\u9fa5]+$/).findOne();
                             if (!ipTag) {
-                                Log.log('IP不符合');
+                                console.log('IP不符合');
                                 continue;
                             }
                             let match = ipTag.desc().match(/\d+([\u4e00-\u9fa5]+)/);
-                            Log.log('ipTag', ipTag, match);
+                            console.log('ipTag', ipTag, match);
                             if (match.length != 2 || !Common.containsWord(this.config.toker_view_video_ip, match[1])) {
                                 Common.back();
                                 Common.sleep(1000);
-                                Log.log('IP不符合', this.config.toker_view_video_ip, ipTag ? ipTag.desc() : '无');
+                                console.log('IP不符合', this.config.toker_view_video_ip, ipTag ? ipTag.desc() : '无');
                                 continue;
                             }
                         }
@@ -133,7 +134,7 @@ let xhs = {
 
                     //是否点赞
                     if (currentZanRate < this.config.zanRate) {
-                        Log.log('点赞');
+                        console.log('点赞');
                         Work.zan();
                         Common.sleep(1500 + 1000 * Math.random());
                     }
@@ -141,7 +142,7 @@ let xhs = {
                     if (currentCommentRate < this.config.commentRate) {
                         let ttt = getMsg(0, title);
                         let msg = ttt ? ttt.msg : '';
-                        Log.log('评论内容：', msg);
+                        console.log('评论内容：', msg);
                         if (msg) {
                             Work.msg(type, msg);
                             Common.sleep(2000 + 2000 * Math.random());
@@ -152,13 +153,13 @@ let xhs = {
                     let commentCount = Work.getCommentCount(type);
                     Common.log('评论数', commentCount);
                     if (commentCount > 0) {
-                        Log.log('点赞评论');
+                        console.log('点赞评论');
                         Work.zanComment(type, 5);//随机赞5个
                     }
 
                     if (this.config.focusRate > Math.random()) {
                         Common.sleep(1000 + 1000 * Math.random());
-                        Log.log('关注了');
+                        console.log('关注了');
                         Work.focus(type);
                         Common.sleep(2000 + 2000 * Math.random());
                     }
@@ -167,11 +168,11 @@ let xhs = {
                     Common.sleep(1000 + 1000 * Math.random());
                 }
 
-                Log.log('滑动');
+                console.log('滑动');
                 Index.swipe();
                 Common.sleep(3000 + 2000 * Math.random());
             } catch (e) {
-                Log.log('异常了', e);
+                console.log('异常了', e);
                 if (!UiSelector().className('android.widget.ImageView').desc('菜单').isVisibleToUser(true).findOne()) {
                     Common.back();
                     Common.sleep(1000);

@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/xhs/Common.js');
 let XhsIndex = require('app/xhs/Index.js');
 let XhsSearch = require('app/xhs/Search.js');
@@ -16,7 +17,7 @@ let task = {
     count: 10,
     run(keyword, kws) {
         this.kws = tCommon.splitKeyword(kws);
-        Log.log('keyword', keyword, this.count, this.kws);
+        console.log('keyword', keyword, this.count, this.kws);
         return this.testTask(keyword);
     },
 
@@ -56,9 +57,9 @@ let task = {
             let isFresh = false;
             let videos = XhsSearch.getList();//返回视频或者图文列表 [{content: 'content', tag: tag, isLiving: true}]
             for (let i in videos) {
-                Log.log(videos[i]);
+                console.log(videos[i]);
                 if (videos[i].isLiving) {
-                    Log.log('直播中');
+                    console.log('直播中');
                     continue;
                 }
 
@@ -67,31 +68,31 @@ let task = {
                     content = content.substring(0, 40);
                 }
                 if (this.contents.indexOf(content) !== -1) {
-                    Log.log('已经操作了，或者关键词不匹配');
+                    console.log('已经操作了，或者关键词不匹配');
                     continue;
                 }
 
                 this.contents.push(content);
                 //确保没有刷新，查找对应标题是否存在
-                Log.log('content', content);
+                console.log('content', content);
                 let titleTag = UiSelector().className('android.widget.TextView').textContains(content).isVisibleToUser(true).findOne();
                 if (!titleTag) {
-                    Log.log('页面已经刷新了');
+                    console.log('页面已经刷新了');
                     isFresh = true;
                     break;
                 }
 
-                Log.log(titleTag);
+                console.log(titleTag);
                 videos[i].tag.click();
                 tCommon.sleep(5000 + 2000 * Math.random());
                 statistics.viewVideo();
                 statistics.viewTargetVideo();
-                Log.log('进入图文或者视频');
+                console.log('进入图文或者视频');
                 let commentCount = XhsWork.getCommentCount();
                 if (commentCount === 0) {
-                    Log.log('评论为0 ，下一个视频', i);
+                    console.log('评论为0 ，下一个视频', i);
                     if (UiSelector().className('android.widget.TextView').text('搜索').exists()) {
-                        Log.log('未进入 图文或者视频');
+                        console.log('未进入 图文或者视频');
                         continue;
                     }
                     tCommon.back();
@@ -102,7 +103,7 @@ let task = {
                 let title = XhsWork.getContent();
                 let nickname = XhsWork.getNickname();
                 if (machine.get('task_xhs_search_inquiry_' + Encrypt.md5(nickname + "_" + title), 'bool')) {
-                    Log.log('重复视频，返回');
+                    console.log('重复视频，返回');
                     tCommon.back();
                     tCommon.sleep(2000 + Math.random() * 2000);
                     continue;
@@ -115,7 +116,7 @@ let task = {
                 try {
                     task.comments(nickname, commentCount);
                 } catch (e) {
-                    Log.log('出错了，尝试修复问题');
+                    console.log('出错了，尝试修复问题');
                 }
                 tCommon.sleep(3000);
                 tCommon.back();
@@ -124,7 +125,7 @@ let task = {
                     let isSearchTag = UiSelector().className('android.widget.TextView').text(keyword).isVisibleToUser(true).findOne();
                     if (!isSearchTag) {
                         tCommon.back();
-                        Log.log('不在搜索页面，返回');
+                        console.log('不在搜索页面，返回');
                         tCommon.sleep(1000 + 1000 * Math.random());
                         continue;
                     }
@@ -136,10 +137,10 @@ let task = {
 
             if (isFresh) {
                 tCommon.sleep(2000 + 2000 * Math.random());
-                Log.log('已刷新');
+                console.log('已刷新');
                 continue;
             }
-            Log.log('滑动');
+            console.log('滑动');
             tCommon.swipeSearchWorkResultOp();
             tCommon.sleep(3000 + 3000 * Math.random());
         }
@@ -148,7 +149,7 @@ let task = {
     comments(douyin, commentCount) {
         let isVideo = XhsWork.isVideo();
         XhsWork.openComment();
-        Log.log('打开或者滑动到评论区域');
+        console.log('打开或者滑动到评论区域');
 
         tCommon.sleep(2000 + 1000 * Math.random());
         let maxSwipe = commentCount;//最多滑动次数
@@ -158,16 +159,16 @@ let task = {
                 try {
                     let nickname = comments[k].nicknameTag.text();
                     if (comments[k]['content'] == "" || !this.contains(comments[k]['content']) || this.nicknames.includes(nickname)) {
-                        Log.log('数据：', comments[k]['content'], !this.contains(comments[k]['content']), this.nicknames.includes(nickname));
+                        console.log('数据：', comments[k]['content'], !this.contains(comments[k]['content']), this.nicknames.includes(nickname));
                         continue;
                     }
 
                     let md5User = Encrypt.md5(douyin + nickname);
                     if (machine.get('task_xhs_search_inquiry_' + md5User, 'bool')) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
-                    Log.log('找到了关键词', comments[k]['content']);
+                    console.log('找到了关键词', comments[k]['content']);
 
                     XhsComment.clickZan(comments[k].zanTag, 1);
                     this.nicknames.push(nickname);
@@ -177,22 +178,22 @@ let task = {
                     if (XhsUser.isPrivate()) {
                         tCommon.back();
                         tCommon.sleep(1000 + 500 * Math.random());
-                        Log.log('私密账号');
+                        console.log('私密账号');
                         continue;
                     }
 
                     //开始操作评论
                     if (XhsUser.intoVideo()) {
-                        Log.log('有视频，直接操作视频引流');
+                        console.log('有视频，直接操作视频引流');
                         XhsWork.zan();
                         let msg = this.getMsg(0, XhsWork.getContent());
                         if (msg) {
                             XhsWork.msg(0, msg.msg);///////////////////////////////////操作  评论视频
-                            Log.log('评论了');
+                            console.log('评论了');
                         }
                         tCommon.back();//从视频页面到用户页面
                     } else {
-                        Log.log('无视频，直接操作关注和私信引流');
+                        console.log('无视频，直接操作关注和私信引流');
                         XhsUser.focus();
                         let msg = this.getMsg(1, comments[k].nickname);
                         if (msg) {
@@ -207,7 +208,7 @@ let task = {
 
                     tCommon.sleep(1000 + 1000 * Math.random());
                 } catch (e) {
-                    Log.log(e);
+                    console.log(e);
                     //如果在用户页面，则返回
                     if (UiSelector().className('android.view.View').descContains('头像').isVisibleToUser(true).findOne()) {
                         tCommon.back();
@@ -219,7 +220,7 @@ let task = {
 
             if (UiSelector().className('android.widget.TextView').text('- 到底了 -').isVisibleToUser(true).findOne()) {
                 tCommon.sleep(1000);
-                Log.log('评论扫描完了，已到底');
+                console.log('评论扫描完了，已到底');
                 if (isVideo) {
                     tCommon.back();
                     tCommon.sleep(500 + 500 * Math.random());
@@ -228,10 +229,10 @@ let task = {
                 break;
             }
 
-            Log.log('下一页评论');
+            console.log('下一页评论');
             if (!XhsWork.commentListSwipe()) {
                 tCommon.sleep(1000);
-                Log.log('评论扫描完了，已到底');
+                console.log('评论扫描完了，已到底');
                 if (isVideo) {
                     tCommon.back();
                     tCommon.sleep(500 + 500 * Math.random());
@@ -267,7 +268,7 @@ if (!Access.isMediaProjectionEnable()) {
 
 task.count = machine.get('task_xhs_search_inquiry_count', 'int');
 
-Log.log("count: " + task.count);
+console.log("count: " + task.count);
 if (!task.count) {
     tCommon.showToast('你取消了执行');
     //console.hide();();
@@ -293,7 +294,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.backHome();
     }
 }

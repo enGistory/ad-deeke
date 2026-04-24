@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyIndex = require('app/dy/Index.js');
 let storage = require("common/storage");
@@ -35,7 +36,7 @@ let task = {
         DyIndex.intoHome();
         console.log('开始进入消息页面');
         DyIndex.intoMyMessage();
-        Log.log('keyword', keyword, index);
+        console.log('keyword', keyword, index);
         if (!DyMessage.intoFansGroup(keyword, index)) {
             return false;
         }
@@ -74,7 +75,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

@@ -5,15 +5,15 @@ let Search = {
     contents: [],
     userList(getAccounts, decCount, KsUser, DyComment, DyVideo, setAccount, getMsg, params) {
         let settingData = params.settingData;
-        Log.log('开始执行用户列表');
+        console.log('开始执行用户列表');
         let errorCount = 0;
 
         while (true) {
             let tags = tCommon.id('user_root_layout').isVisibleToUser(true).find();
-            Log.log('tags', tags.length);
+            console.log('tags', tags.length);
             if (tags.length === 0) {
                 errorCount++;
-                Log.log('containers为0');
+                console.log('containers为0');
             }
 
             errorCount = 0;
@@ -21,7 +21,7 @@ let Search = {
                 let avatarTag = tags[i].children().findOne(tCommon.id('avatar').isVisibleToUser(true));
                 let nicknameTag = tags[i].children().findOne(tCommon.id('name').isVisibleToUser(true));
                 if (!nicknameTag || !avatarTag) {
-                    Log.log('没有内容');
+                    console.log('没有内容');
                     continue;
                 }
 
@@ -31,12 +31,12 @@ let Search = {
                 //看看有没有视频，有的话，操作评论一下，按照20%的频率即可
                 statistics.viewUser();
                 let isPrivateAccount = KsUser.isPrivate();
-                Log.log('是否是私密账号：' + isPrivateAccount);
+                console.log('是否是私密账号：' + isPrivateAccount);
                 let account;
                 try {
                     account = KsUser.getDouyin();
                 } catch (e) {
-                    Log.log('找不到昵称');
+                    console.log('找不到昵称');
                     continue;
                 }
                 if (isPrivateAccount || !account) {
@@ -53,7 +53,7 @@ let Search = {
                 //查看粉丝和作品数是否合格
                 let worksCount = KsUser.getWorksCount();
                 if (worksCount < settingData.worksMinCount || worksCount > settingData.worksMaxCount) {
-                    Log.log('作品数不符合', worksCount, settingData.worksMinCount, settingData.worksMaxCount);
+                    console.log('作品数不符合', worksCount, settingData.worksMinCount, settingData.worksMaxCount);
                     setAccount(account);
                     tCommon.back();
                     tCommon.sleep(1000);
@@ -65,12 +65,12 @@ let Search = {
                 try {
                     fansCount = KsUser.getFansCount();
                 } catch (e) {
-                    Log.log(e);
+                    console.log(e);
                     continue;//大概率是没有点击进去
                 }
 
                 if (fansCount < settingData.fansMinCount * 1 || fansCount > settingData.fansMaxCount * 1) {
-                    Log.log('粉丝数不符合', fansCount, settingData.fansMinCount, settingData.fansMaxCount);
+                    console.log('粉丝数不符合', fansCount, settingData.fansMinCount, settingData.fansMaxCount);
                     setAccount(account);
                     tCommon.back();
                     tCommon.sleep(1000);
@@ -90,47 +90,47 @@ let Search = {
                 let commentRate = Math.random() * 100;
                 let zanRate = Math.random() * 100;
 
-                Log.log('即将进入视频', commentRate, zanRate);
+                console.log('即将进入视频', commentRate, zanRate);
                 if ((settingData.isFirst || commentRate < settingData.commentRate * 1 || zanRate < settingData.zanRate * 1) && DyVideo.intoUserVideo()) {
                     //点赞
-                    Log.log('点赞频率检测', zanRate, settingData.zanRate * 1);
+                    console.log('点赞频率检测', zanRate, settingData.zanRate * 1);
                     if (settingData.isFirst || zanRate <= settingData.zanRate * 1) {
                         DyVideo.clickZan();
                     }
 
                     //随机评论视频
-                    Log.log('评论频率检测', commentRate, settingData.commentRate * 1);
+                    console.log('评论频率检测', commentRate, settingData.commentRate * 1);
                     if (settingData.isFirst || commentRate <= settingData.commentRate * 1) {
                         let msg = getMsg(0, DyVideo.getContent());
                         if (msg) {
                             DyVideo.openComment(!!DyVideo.getCommentCount());
-                            Log.log('开启评论窗口');
+                            console.log('开启评论窗口');
                             DyComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                            Log.log('评论了');
+                            console.log('评论了');
                             tCommon.back(1, 800);//回到视频页面
                         }
                     }
-                    Log.log('视频页面到用户页面')
+                    console.log('视频页面到用户页面')
                     tCommon.back(1, 800);//从视频页面到用户页面
                 } else {
-                    Log.log('未进入视频');
+                    console.log('未进入视频');
                 }
 
                 let r = decCount();
                 settingData.isFirst = false;
-                Log.log('r', r);
+                console.log('r', r);
                 if (r <= 0) {
                     return true;
                 }
 
                 setAccount(account);
-                Log.log(account, getAccounts(account));
+                console.log(account, getAccounts(account));
                 this.contents.push(account);
                 tCommon.back(1, 1000);//用户页到列表页
                 if (!tCommon.id('user_root_layout').isVisibleToUser(true).findOnce()) {
                     tCommon.sleep(1000);
                     if (!tCommon.id('user_root_layout').isVisibleToUser(true).findOnce()) {
-                        Log.log('没有看到列表，返回');
+                        console.log('没有看到列表，返回');
                         tCommon.back(1, 800);//偶尔会出现没有返回回来的情况，这里加一个判断
                     }
                 }
@@ -143,12 +143,12 @@ let Search = {
             }
 
             if (!tCommon.id('user_root_layout').isVisibleToUser(true).findOnce()) {
-                Log.log('没有看到列表，返回2');
+                console.log('没有看到列表，返回2');
                 tCommon.back(1, 800);//偶尔会出现没有返回回来的情况，这里加一个判断
             }
 
             if (!tCommon.id('user_root_layout').isVisibleToUser(true).findOnce()) {
-                Log.log('没有看到列表，返回2');
+                console.log('没有看到列表，返回2');
                 tCommon.back(1, 800);//偶尔会出现没有返回回来的情况，这里加一个判断
             }
 

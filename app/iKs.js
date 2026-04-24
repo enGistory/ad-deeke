@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let KsCommon = require('app/ks/Common.js');
 let KsVideo = require('app/ks/Video.js');
 let KsUser = require('app/ks/User.js');
@@ -60,7 +61,7 @@ let iKs = {
 
         if (this.runTimes !== undefined) {
             this.runTimes--;
-            Log.log("运行次数：" + this.runTimes);
+            console.log("运行次数：" + this.runTimes);
             if (this.runTimes <= 0) {
                 this.runTimes = 0;
                 return 1001;
@@ -74,7 +75,7 @@ let iKs = {
     videoRulesCheckTitle(rule, title) {
         if (rule.toker_view_video_keywords) {
             let containWord = KsCommon.containsWord(rule.toker_view_video_keywords, title);
-            Log.log(containWord);
+            console.log(containWord);
             if (containWord) {
                 return true;
             }
@@ -87,7 +88,7 @@ let iKs = {
     videoRulesCheck(rule, videoData) {
         if (rule.toker_view_video_keywords) {
             let containWord = KsCommon.containsWord(rule.toker_view_video_keywords, videoData.title);
-            Log.log(containWord);
+            console.log(containWord);
             if (!containWord) {
                 return false;
             }
@@ -112,9 +113,9 @@ let iKs = {
             KsVideo.next();
             KsCommon.sleep(1500 + 500 * Math.random());
             KsCommon.toast('---滑动视频---');
-            Log.log('-标题获取');
+            console.log('-标题获取');
             let vContent = KsVideo.getContent();
-            Log.log("vContent", vContent);
+            console.log("vContent", vContent);
             if (!vContent) {
                 if (noTitleCount-- <= 0) {
                     throw new Error('可能异常！');
@@ -125,21 +126,21 @@ let iKs = {
             }
             statistics.viewVideo();//刷视频数量加1
             noTitleCount = 5;
-            Log.log('-标题检查');
+            console.log('-标题检查');
             if (!this.videoRulesCheckTitle(videoRules, vContent)) {
-                Log.log('不包含关键词', '随机休眠1-2秒');
+                console.log('不包含关键词', '随机休眠1-2秒');
                 KsVideo.videoSlow();
                 continue;
             }
 
-            Log.log('-是否直播');
+            console.log('-是否直播');
             if (KsVideo.isLiving()) {
                 KsCommon.toast('直播中，切换下一个视频');
                 KsVideo.videoSlow();
                 continue;
             }
 
-            Log.log('-昵称获取');
+            console.log('-昵称获取');
             let vNickname = KsVideo.getNickname();
             let unique = vNickname + '_' + vContent;
             if (this.titles.includes(unique)) {
@@ -164,14 +165,14 @@ let iKs = {
                 continue;
             }
 
-            Log.log('开始获取视频数据');
+            console.log('开始获取视频数据');
             videoData = KsVideo.getInfo(isCity, { nickname: vNickname, title: vContent, commentCount: true });
-            Log.log('视频获取结束');
+            console.log('视频获取结束');
             errorCount = 0;
             //接下来是视频的参数和config比对， 不合适则刷下一个
             let tmp = this.videoRulesCheck(videoRules, videoData);
             if (!tmp) {
-                Log.log('不符合条件');
+                console.log('不符合条件');
                 this.videoCount++;//视频数量增加
                 continue;
             }
@@ -180,7 +181,7 @@ let iKs = {
         }
 
         statistics.viewTargetVideo();//目标视频数量加1
-        Log.log('休眠' + videoRules.toker_view_video_second + 's');
+        console.log('休眠' + videoRules.toker_view_video_second + 's');
         KsCommon.sleep(videoRules.toker_view_video_second * 1000);
 
         if (!this.nicknames.includes(videoData.nickname)) {
@@ -195,22 +196,22 @@ let iKs = {
 
     commentDeal(videoData) {
         let windowOpen = false;
-        Log.log("评论频率", this.configData.toker_comment_rate);
+        console.log("评论频率", this.configData.toker_comment_rate);
         if (this.configData.toker_comment_rate > Math.random() * 100) {
-            Log.log('评论频率检测通过');
+            console.log('评论频率检测通过');
             //随机评论视频
             let msg = this.getMsg(0, videoData.title);
-            Log.log('commentDeal', msg, videoData.commentCount);
+            console.log('commentDeal', msg, videoData.commentCount);
             if (msg) {
                 KsVideo.openComment(videoData.commentCount);
-                Log.log('开启评论窗口-1');
+                console.log('开启评论窗口-1');
                 windowOpen = true;
                 KsComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                Log.log('评论了');
+                console.log('评论了');
             }
         }
 
-        Log.log('评论数量：', videoData.commentCount, this.configData.toker_comment_area_zan_rate, this.configData.toker_comment_area_zan_rate < Math.random() * 100);
+        console.log('评论数量：', videoData.commentCount, this.configData.toker_comment_area_zan_rate, this.configData.toker_comment_area_zan_rate < Math.random() * 100);
 
         //如果一开始没有评论 这里直接返回到视频
         if (videoData.commentCount === 0 || this.configData.toker_comment_area_zan_rate < Math.random() * 100) {
@@ -224,7 +225,7 @@ let iKs = {
         }
 
         if (!windowOpen) {
-            Log.log('打开评论窗口-');
+            console.log('打开评论窗口-');
             KsVideo.openComment(!!videoData.commentCount);
         }
 
@@ -234,9 +235,9 @@ let iKs = {
         let opCount = 5;
 
         while (rps-- > 0) {
-            Log.log('获取评论列表-开始');
+            console.log('获取评论列表-开始');
             let comments = KsComment.getList();
-            Log.log('获取到了评论列表：' + comments.length);
+            console.log('获取到了评论列表：' + comments.length);
             if (comments.length === 0) {
                 break;
             }
@@ -247,30 +248,30 @@ let iKs = {
                     continue;
                 }
 
-                Log.log('是否作者？', comment.isAuthor, comment.nickname, videoData.nickname);
+                console.log('是否作者？', comment.isAuthor, comment.nickname, videoData.nickname);
                 if (comment.nickname === this.me.nickname || comment.isAuthor || videoData.nickname === comment.nickname) {
-                    Log.log('作者或者自己忽略');
+                    console.log('作者或者自己忽略');
                     continue;
                 }
 
                 contains.push(comment.nickname);
                 try {
-                    Log.log("点赞");
+                    console.log("点赞");
                     if (this.configData.toker_view_video_ip && !comment.ip) {
-                        Log.log('IP不符合', comment.ip, this.configData.toker_view_video_ip);
+                        console.log('IP不符合', comment.ip, this.configData.toker_view_video_ip);
                         continue;
                     }
 
                     if (this.configData.toker_view_video_ip && !KsCommon.containsWord(this.configData.toker_view_video_ip, comment.ip)) {
-                        Log.log('IP不符合', comment.ip, this.configData.toker_view_video_ip);
+                        console.log('IP不符合', comment.ip, this.configData.toker_view_video_ip);
                         continue;
                     }
 
                     KsComment.clickZan(comment);//////////////////////操作
-                    Log.log("点赞2");
+                    console.log("点赞2");
                     opCount--;
                 } catch (e) {
-                    Log.log(e);
+                    console.log(e);
                     opCount--;
                 }
 
@@ -283,12 +284,12 @@ let iKs = {
                 break;
             }
 
-            Log.log('滑动评论');
+            console.log('滑动评论');
             KsComment.swipeTop();
             KsCommon.sleep(1000 + 1000 * Math.random());
         }
 
-        Log.log('返回了哦');
+        console.log('返回了哦');
         KsCommon.sleep(300);
         KsCommon.back();
         //漏洞修复  如果此时还在评论页面，则再一次返回
@@ -300,14 +301,14 @@ let iKs = {
     run(type) {
         this.isCity = type == 1 ? true : false;
         this.configData = machine.getKsTokerData(type);
-        Log.log(this.configData);
+        console.log(this.configData);
         return this.runTask();//返回指定编码
     },
 
     runTask() {
         //进入主页，获取个人的账号信息 然后进入视频界面
         KsCommon.toast('进入了主页', 1000);
-        Log.log(JSON.stringify({
+        console.log(JSON.stringify({
             '账号：': this.me.douyin,
             '昵称：': this.me.nickname,
         }));
@@ -323,31 +324,31 @@ let iKs = {
         //开始刷视频
         while (true) {
             let code = this.taskCheck();
-            Log.log('获取的code：' + code);
+            console.log('获取的code：' + code);
             if (0 !== code) {
                 return code;
             }
 
-            Log.log('开始获取视频数据');
+            console.log('开始获取视频数据');
             let videoData = this.refreshVideo(this.configData, this.isCity);
-            Log.log('看看是不是广告');
+            console.log('看看是不是广告');
             //看看是不是广告，是的话，不操作作者
             if (KsVideo.viewDetail()) {
                 continue;
             } else {
-                Log.log('不是广告，准备进入主页');
+                console.log('不是广告，准备进入主页');
             }
 
             this.targetVideoCount++;
             //看看是否可以点赞了
             if (this.configData.toker_zan_rate / 100 >= Math.random() && !KsVideo.isZan()) {
-                Log.log('点赞了');
+                console.log('点赞了');
                 KsVideo.clickZan();///////////////////////////////////操作  视频点赞
             }
 
             //现在决定是否对视频作者作者进行操作
             //查看频率是否允许操作作者
-            //Log.log('关注和点赞检查', this.focusFreCheck(this.taskConfig.focus_author_fre), this.privateMsgFreCheck(this.taskConfig.private_author_fre))
+            //console.log('关注和点赞检查', this.focusFreCheck(this.taskConfig.focus_author_fre), this.privateMsgFreCheck(this.taskConfig.private_author_fre))
             let private_rate = Math.random() * 100;
             let focus_rate = Math.random() * 100;
             if (this.configData.toker_private_msg_rate > private_rate || this.configData.toker_focus_rate > focus_rate) {
@@ -355,15 +356,15 @@ let iKs = {
                 KsVideo.intoUserPage();
                 let userData;
                 try {
-                    Log.log("查看用户数据");
+                    console.log("查看用户数据");
                     userData = KsUser.getUserInfo();///////////操作  进入用户主页
-                    Log.log("查看用户数据-2");
+                    console.log("查看用户数据-2");
                 } catch (e) {
                     //看看是不是进入了广告
-                    Log.log('用户数据异常', e);
+                    console.log('用户数据异常', e);
                     KsCommon.sleep(2000);
                     if (UiSelector().text('广告详情页').isVisibleToUser(true).exists()) {
-                        Log.log('存在“反馈”字眼');
+                        console.log('存在“反馈”字眼');
                         KsCommon.back();
                         KsCommon.sleep(500 + 500 * Math.random());
                         //有些用户页面，会弹出广告对话框，返回后还是在用户页面，这个时候需要返回
@@ -373,7 +374,7 @@ let iKs = {
                                 KsCommon.sleep(500 + 500 * Math.random());
                             }
                         } catch (e) {
-                            Log.log('找不到用户，不用管');
+                            console.log('找不到用户，不用管');
                         }
 
                         continue;
@@ -382,10 +383,10 @@ let iKs = {
 
 
                 if (userData) {
-                    Log.log('看到了用户数据了哦');
+                    console.log('看到了用户数据了哦');
                 } else {
                     KsCommon.back(2);
-                    Log.log('异常，返回回去');
+                    console.log('异常，返回回去');
                     KsCommon.sleep(1000);
                     continue;
                 }
@@ -394,26 +395,26 @@ let iKs = {
                 if (this.configData.toker_view_video_ip && !KsCommon.containsWord(this.configData.toker_view_video_ip, userData.ip)) {
                     KsCommon.back();
                     KsCommon.sleep(1000);
-                    Log.log('IP不符合', userData.ip, this.configData.toker_view_video_ip);
+                    console.log('IP不符合', userData.ip, this.configData.toker_view_video_ip);
                     continue;
                 }
 
                 let isPrivateAccount = userData.isPrivate;
                 if (!isPrivateAccount && this.configData.toker_focus_rate > focus_rate) {
-                    Log.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
+                    console.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
                     if (this.configData.toker_run_sex && this.configData.toker_run_sex.includes(userData.gender) && this.configData.toker_run_min_age <= userData.age && this.configData.toker_run_max_age >= userData.age) {
-                        Log.log('关注了哦');
+                        console.log('关注了哦');
                         KsUser.focus();///////////////////////////////////操作  关注视频作者
                         KsCommon.sleep(3000);
                     }
                 }
 
                 if (!this.douyinExist(userData.douyin)) {
-                    Log.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
+                    console.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
                     if (this.configData.toker_run_sex && this.configData.toker_run_sex.includes(userData.gender) && this.configData.toker_run_min_age <= userData.age && this.configData.toker_run_max_age >= userData.age) {
                         if (!isPrivateAccount && this.configData.toker_private_msg_rate > private_rate) {
                             let msg = this.getMsg(1, userData.nickname);
-                            Log.log('要私信了哦');
+                            console.log('要私信了哦');
                             if (msg) {
                                 KsUser.privateMsg(msg.msg);///////////////////////////////////操作  私信视频作者
                             }
@@ -422,15 +423,15 @@ let iKs = {
                 }
 
                 KsCommon.userHomeBack();
-                Log.log('返回首页了哦');
+                console.log('返回首页了哦');
                 KsCommon.sleep(1000 + 1000 * Math.random());
             }
 
             //看看是否可以操作评论区了
             KsCommon.sleep(1000);
-            Log.log('开始处理评论区了');
+            console.log('开始处理评论区了');
             this.commentDeal(videoData);
-            Log.log('开始下个视频');
+            console.log('开始下个视频');
         }
     },
 }

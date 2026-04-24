@@ -11,8 +11,8 @@ let Common = {
     },
 
     sleep(time) {
-        time > 200 ? Log.log("js休眠时间：" + time) : null;
-        System.sleep(time);
+        time > 200 ? console.log("js休眠时间：" + time) : null;
+        sleep(time);
     },
 
     packageName() {
@@ -29,7 +29,7 @@ let Common = {
                 this.sleep(2000);
                 continue;
             }
-            Log.log("找到了homeTag");
+            console.log("找到了homeTag");
             break;
         }
         return true;
@@ -40,12 +40,12 @@ let Common = {
         while (i++ < 5) {
             let homeTag = UiSelector().className('android.widget.ImageView').desc('菜单').isVisibleToUser(true).findOnce();
             if (!homeTag) {
-                Log.log(UiSelector().className('android.widget.ImageView').desc('菜单').findOnce());
+                console.log(UiSelector().className('android.widget.ImageView').desc('菜单').findOnce());
                 this.back();
                 this.sleep(1000);
                 continue;
             }
-            Log.log("找到了homeTag");
+            console.log("找到了homeTag");
             break;
         }
         return true;
@@ -61,11 +61,11 @@ let Common = {
         let height = tag.bounds().height() * rate + Math.random() * (tag.bounds().height() * p);
 
         try {
-            Gesture.click(tag.bounds().left + Math.round(width), tag.bounds().top + Math.round(height));
+            click(tag.bounds().left + Math.round(width), tag.bounds().top + Math.round(height));
         } catch (e) {
             this.log(e);
             try {
-                Gesture.click(tag.bounds().left + Math.round(width), tag.bounds().top);
+                click(tag.bounds().left + Math.round(width), tag.bounds().top);
             } catch (e) {
                 this.log(e);
                 return false;
@@ -77,8 +77,8 @@ let Common = {
     },
 
     gClick(x, y) {
-        Log.log('点击位置：', x, y);
-        Gesture.click(x, y);
+        console.log('点击位置：', x, y);
+        click(x, y);
     },
 
     clickRange(tag, top, bottom) {
@@ -111,18 +111,18 @@ let Common = {
     },
 
     openApp() {
-        App.launch('com.xingin.xhs');//打开app
+        launch('com.xingin.xhs');//打开app
         this.sleep(8000);
     },
 
     backApp() {
-        App.backApp();
+        back();
     },
 
 
     log() {
         //这里需要做日志记录处理
-        Log.log(arguments);
+        console.log(arguments);
     },
 
     back(i, time, randTime) {
@@ -130,7 +130,7 @@ let Common = {
             i = 1;
         }
         while (i--) {
-            Gesture.back();
+            back();
             if (!time) {
                 this.sleep(700 + Math.random() * 200);
                 continue;
@@ -158,14 +158,14 @@ let Common = {
     },
 
     swipe(type, sensitivity) {
-        let left = Math.random() * Device.width() * 0.8 + Device.width() * 0.2;
-        let bottom = Device.height() * 2 / 3 * sensitivity + Device.height() / 6 * Math.random();
-        let top = Device.height() / 12 + Device.height() / 12 * Math.random();
+        let left = Math.random() * device.width * 0.8 + device.width * 0.2;
+        let bottom = device.height * 2 / 3 * sensitivity + device.height / 6 * Math.random();
+        let top = device.height / 12 + device.height / 12 * Math.random();
         if (!type) {
-            Gesture.swipe(left, bottom, left, top, 200 + 100 * Math.random());//从下往上推，清除
+            swipe(left, bottom, left, top, 200 + 100 * Math.random());//从下往上推，清除
             return true;
         }
-        Gesture.swipe(left, top, left, bottom, 200 + 100 * Math.random());//从上往下滑
+        swipe(left, top, left, bottom, 200 + 100 * Math.random());//从上往下滑
     },
 
     swipeRecommendListOp() {
@@ -176,9 +176,9 @@ let Common = {
         if (this.swipeFansListOpTarge) {
             this.swipeFansListOpTarge.scrollForward();
         } else {
-            Log.log('滑动失败');
+            console.log('滑动失败');
         }
-        //Log.log(this.swipeFansListOpTarge);
+        //console.log(this.swipeFansListOpTarge);
     },
 
 
@@ -190,9 +190,9 @@ let Common = {
         if (this.swipeFansListOpTarge) {
             this.swipeFansListOpTarge.scrollForward();
         } else {
-            Log.log('滑动失败');
+            console.log('滑动失败');
         }
-        //Log.log(this.swipeFansListOpTarge);
+        //console.log(this.swipeFansListOpTarge);
     },
 
     swipeSearchWorkResultOp() {
@@ -224,7 +224,7 @@ let Common = {
         if (this.swipeFocusListOpTarge) {
             this.swipeFocusListOpTarge.scrollForward();
         } else {
-            Log.log('滑动失败');
+            console.log('滑动失败');
         }
     },
 
@@ -236,7 +236,7 @@ let Common = {
         if (tag) {
             return tag.scrollForward();
         } else {
-            Log.log('滑动失败');
+            console.log('滑动失败');
         }
         return false;
     },
@@ -256,8 +256,8 @@ let Common = {
                 let a = this.id('aj3').textContains('稍后再说').isVisibleToUser(true).findOne();//免流量升级
                 if (a) {
                     a.click();
-                    Log.log(a);
-                    Log.log("可能的弹窗点击了");
+                    console.log(a);
+                    console.log("可能的弹窗点击了");
                 }
 
                 this.sleep(200);
@@ -294,7 +294,7 @@ let Common = {
 
     showToast(msg) {
         System.toast(msg);
-        Log.log(msg);
+        console.log(msg);
     },
 
     //关键词拆分

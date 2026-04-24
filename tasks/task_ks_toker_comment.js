@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/ks/Common");
 let KsIndex = require("app/ks/Index");
 let KsSearch = require("app/ks/Search");
@@ -49,8 +50,8 @@ let task = {
         let douyin = input[this.index];
 
         kw = tCommon.splitKeyword(kw);
-        Log.log('账号：', input);
-        Log.log('关键词：', kw);
+        console.log('账号：', input);
+        console.log('关键词：', kw);
 
         if (this.index >= input.length) {
             this.index = 0;
@@ -68,7 +69,7 @@ let task = {
             let title = KsVideo.getContent();
             let commentCount = KsVideo.getCommentCount();
             if (commentCount === 0 || this.contents.includes(title)) {
-                Log.log('下一个视频', i);
+                console.log('下一个视频', i);
                 KsVideo.next();
                 tCommon.sleep(3000);
                 continue;
@@ -84,22 +85,22 @@ let task = {
                 let comments = KsComment.getList();
                 for (let k in comments) {
                     if (comments[k]['content'] == "" || !this.includesKw(comments[k]['content'], kw) || this.nicknames.includes(comments[k].nickname)) {
-                        Log.log('数据：', comments[k]['content'], !this.includesKw(comments[k]['content'], kw), this.nicknames.includes(comments[k].nickname));
+                        console.log('数据：', comments[k]['content'], !this.includesKw(comments[k]['content'], kw), this.nicknames.includes(comments[k].nickname));
                         continue;
                     }
 
                     if (machine.get('task_ks_toker_comment_' + douyin + '_' + comments[k].nickname, 'bool')) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
-                    Log.log('找到了关键词', comments[k]['content']);
+                    console.log('找到了关键词', comments[k]['content']);
 
                     try {
                         if (!KsComment.isZan()) {
                             KsComment.clickZan(comments[k]);
                         }
                     } catch (e) {
-                        Log.log('异常处理：', e);
+                        console.log('异常处理：', e);
                         continue;
                     }
 
@@ -108,33 +109,33 @@ let task = {
                     try {
                         KsComment.intoUserPage(comments[k]);
                     } catch (e) {
-                        Log.log('跳转用户页失败');
+                        console.log('跳转用户页失败');
                         continue;
                     }
                     //私密账号
                     if (KsUser.isPrivate()) {
                         tCommon.back();
                         tCommon.sleep(500);
-                        Log.log('私密账号');
+                        console.log('私密账号');
                         continue;
                     }
 
                     //开始操作评论
                     if (KsVideo.intoUserVideo()) {
-                        Log.log('有视频，直接操作视频引流');
+                        console.log('有视频，直接操作视频引流');
                         KsVideo.clickZan();
                         let msg = this.getMsg(0, KsVideo.getContent());
                         if (msg) {
                             KsVideo.openComment(!!KsVideo.getCommentCount());
-                            Log.log('开启评论窗口');
+                            console.log('开启评论窗口');
                             KsComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                            Log.log('评论了');
+                            console.log('评论了');
                             tCommon.back(2);//视频页面回到用户页面
                         } else {
                             tCommon.back();//从视频页面到用户页面
                         }
                     } else {
-                        Log.log('无视频，直接操作关注和私信引流');
+                        console.log('无视频，直接操作关注和私信引流');
                         KsUser.focus();
                         let msg = this.getMsg(1, comments[k].nickname, KsUser.getAge(), KsUser.getGender());
                         if (msg) {
@@ -145,20 +146,20 @@ let task = {
                     tCommon.sleep(1000);
                 }
 
-                Log.log('下一页评论');
+                console.log('下一页评论');
                 tCommon.sleep(500);
                 if (!tCommon.swipeCommentListOp()) {
                     tCommon.back();
                     tCommon.sleep(1000);
-                    Log.log('评论操作完了');
+                    console.log('评论操作完了');
                     break;
                 }
                 tCommon.sleep(1500 + 500 * Math.random());
             }
-            Log.log('下一个视频', i++);
+            console.log('下一个视频', i++);
             this.contents.push(title);
             if (!KsVideo.next()) {
-                Log.log('操作完了');
+                console.log('操作完了');
                 break;
             }
             tCommon.sleep(4000 + Math.random() * 2000);
@@ -169,7 +170,7 @@ let task = {
         if (this.index === input.length - 1) {
             return 1;
         } else {
-            Log.log('一个账号完成');
+            console.log('一个账号完成');
         }
         this.contents = [];
         return true;//重启
@@ -177,14 +178,14 @@ let task = {
 }
 
 let input = machine.get('task_ks_toker_comment_account');
-Log.log("input内容：" + machine.get('task_ks_toker_comment_account', 'string'));
+console.log("input内容：" + machine.get('task_ks_toker_comment_account', 'string'));
 if (!input) {
     System.toast('请输入账号');
     System.exit();
 }
 
 let kw = machine.get('task_ks_toker_comment_kw');
-Log.log("keyword：" + machine.get('task_ks_toker_comment_kw'));
+console.log("keyword：" + machine.get('task_ks_toker_comment_kw'));
 if (!kw) {
     System.toast('请输入关键词');
     System.exit();
@@ -216,7 +217,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

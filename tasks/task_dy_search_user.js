@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common.js');
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -33,7 +34,7 @@ let task = {
     },
 
     decCount() {
-        Log.log("剩余数量：" + (this.count - 1));
+        console.log("剩余数量：" + (this.count - 1));
         return --this.count;
     },
 
@@ -56,7 +57,7 @@ let task = {
 
 task.log();
 let settingData = machine.getSearchUserSettingRate();//commentRate
-Log.log('settingData', settingData);
+console.log('settingData', settingData);
 settingData.keyword = settingData.keyword.replace(/\s+/g, '')
 
 if (!settingData.keyword) {
@@ -91,7 +92,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

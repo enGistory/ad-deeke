@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let storage = require("common/storage.js");
 let Common = require("app/xhs/Common.js");
 let User = require("app/xhs/User.js");
@@ -24,14 +25,14 @@ let task = {
     },
 
     zanBack(config) {
-        Log.log('开始');
+        console.log('开始');
         UiSelector().className('android.view.ViewGroup').descContains('已选定赞和收藏').isVisibleToUser(true).waitFindOne();
-        Log.log('进入');
+        console.log('进入');
 
         let noNicknameTagCount = 0;
         let arr = [];
         let repeatNicknameCount = 0;
-        Log.log('操作总次数：' + config.runCount);
+        console.log('操作总次数：' + config.runCount);
 
         while (true) {
             try {
@@ -51,7 +52,7 @@ let task = {
                     }
                     return true;
                 }).find();//获取列表外层
-                Log.log('内容：', containers.length);
+                console.log('内容：', containers.length);
                 if (containers.length == 0) {
                     return true;
                 }
@@ -72,11 +73,11 @@ let task = {
 
                     noNicknameTagCount = 0;
                     let nickname = nicknameTag.text();
-                    Log.log('准备操作昵称：' + nickname);
+                    console.log('准备操作昵称：' + nickname);
 
                     if (arr.indexOf(nickname) != -1) {
                         if (repeatNicknameCount++ >= 3) {
-                            Log.log('重复3次，都是同一个昵称');
+                            console.log('重复3次，都是同一个昵称');
                             return true;//完成了
                         }
                         continue;
@@ -91,14 +92,14 @@ let task = {
                     Common.click(nicknameTag);
                     Common.sleep(2000 + 2000 * Math.random());
 
-                    Log.log('即将进入视频');
+                    console.log('即将进入视频');
                     let intoVideo = false;
                     if (User.intoVideo()) {
-                        Log.log('进入视频');
+                        console.log('进入视频');
                         Common.sleep(config.workWait * 0.9);
                         Work.zan();
                         if (config.runCount-- <= 0) {
-                            Log.log('剩余数量：' + config.runCount);
+                            console.log('剩余数量：' + config.runCount);
                             return true;
                         }
 
@@ -114,9 +115,9 @@ let task = {
                             Common.swipe(0, 0.5);
                             Common.sleep(config.homeWait * 0.2);
                             Common.back();
-                            Log.log('返回列表');
+                            console.log('返回列表');
                         } else {
-                            Log.log('问题');
+                            console.log('问题');
                             //可能是列表页面  不做任何返回操作
                         }
                     } else {
@@ -131,13 +132,13 @@ let task = {
             } catch (e) {
                 let a = UiSelector().className('android.view.ViewGroup').descContains('已选定赞和收藏').isVisibleToUser(true).findOne();
                 if (a) {
-                    Log.log(a);
+                    console.log(a);
                     Work.zanUserListSwipe();
                 } else {
-                    Log.log('其他页面，返回');
+                    console.log('其他页面，返回');
                     Common.back();//其他页面，则返回
                 }
-                Log.log('异常了~', e);
+                console.log('异常了~', e);
             }
         }
     }

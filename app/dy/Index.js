@@ -23,17 +23,17 @@ const Index = {
      * @returns boolean
      */
     intoHome() {
-        Log.log('判断页面是否在主页');
+        console.log('判断页面是否在主页');
         let tag = this.InXPageTag();
         if (tag.text().indexOf('首页') != -1) {
             return true;
         }
 
-        Log.log('准备点击首页');
+        console.log('准备点击首页');
         tag = UiSelector().text('首页').findOne();
         let res = Common.click(tag);//注意，首次打开抖音，这个clickable是false
         Common.sleep(1000 + Math.random() * 500);
-        Log.log('点击home');
+        console.log('点击home');
         return res;
     },
 
@@ -48,11 +48,11 @@ const Index = {
         }
 
         tag = tag = UiSelector().text('消息').filter(v => {
-            return v.bounds().top > Device.height() * 0.7 && v.bounds().left >= Device.width() / 2 && v.parent().isVisibleToUser();
+            return v.bounds().top > device.height * 0.7 && v.bounds().left >= device.width / 2 && v.parent().isVisibleToUser();
         }).findOne();
         let res = Common.click(tag);//注意，首次打开抖音，这个clickable是false
         Common.sleep(3000 + 1000 * Math.random());
-        Log.log('点击message');
+        console.log('点击message');
         return res;
     },
 
@@ -67,11 +67,11 @@ const Index = {
         }
 
         tag = UiSelector().text('我').filter(v => {
-            return v.bounds().top > Device.height() * 0.8 && v.bounds().left > Device.width() * 0.5 && v.parent().isVisibleToUser();
+            return v.bounds().top > device.height * 0.8 && v.bounds().left > device.width * 0.5 && v.parent().isVisibleToUser();
         }).findOne();
         let res = Common.click(tag);//注意，首次打开抖音，这个clickable是false
         Common.sleep(1000 + 1000 * Math.random());
-        Log.log('点击me' + ":" + tag.bounds().left + "::" + tag.bounds().top);
+        console.log('点击me' + ":" + tag.bounds().left + "::" + tag.bounds().top);
         return res;
     },
 
@@ -95,7 +95,7 @@ const Index = {
             return false;
         }
 
-        Log.log(containerTag);
+        console.log(containerTag);
         let res = Common.click(containerTag);
         Common.sleep(3000 + 2000 * Math.random());
         return res;
@@ -121,7 +121,7 @@ const Index = {
      * @returns {boolean}
      */
     intoLocal(cityName) {
-        Log.log('进入同城');
+        console.log('进入同城');
         let recommendTag = UiSelector().className('android.widget.TextView').descContains('推荐').findOne();
         let tjs = recommendTag.parent().children().find(UiSelector().className('android.widget.TextView').filter(v => {
             return !!v.desc();
@@ -159,19 +159,19 @@ const Index = {
             Common.sleep(3000 + 2000 * Math.random());
         } else {
             if (!cityName) {
-                Log.log('没有设置同城名称');
-                Gesture.click(Device.width() / 2, Device.height() / 2);
+                console.log('没有设置同城名称');
+                click(device.width / 2, device.height / 2);
                 return;
             }
         }
 
         if (tj.desc().indexOf(cityName) != -1) {
-            Log.log('同城已选中', tj.desc(), cityName);
-            Gesture.click(Device.width() / 2, Device.height() / 2);
+            console.log('同城已选中', tj.desc(), cityName);
+            click(device.width / 2, device.height / 2);
             return;
         }
 
-        Log.log('cityName：' + cityName);
+        console.log('cityName：' + cityName);
         if (cityName) {
             tj.click();
             Common.sleep(2000 + 1000 * Math.random());
@@ -188,7 +188,7 @@ const Index = {
             let cityTag = UiSelector().className('android.widget.TextView').textContains(cityName).isVisibleToUser(true).filter(v => {
                 return v.parent().className() == 'android.widget.LinearLayout';
             }).findOne();
-            Log.log('点击cityTag：', cityTag);
+            console.log('点击cityTag：', cityTag);
             Common.click(cityTag);
             Common.sleep(3500);
         }
@@ -200,10 +200,10 @@ const Index = {
             Common.sleep(1000 + 1000 * Math.random());
         }
 
-        let left = (Math.random() / 2 + 0.5) * Device.width();
-        Gesture.swipe(left, Device.height() * (Math.random() / 4 + 0.5), left - Math.random() * 50, Device.height() * (Math.random() / 4 + 0.25), 300);
+        let left = (Math.random() / 2 + 0.5) * device.width;
+        swipe(left, device.height * (Math.random() / 4 + 0.5), left - Math.random() * 50, device.height * (Math.random() / 4 + 0.25), 300);
         Common.sleep(1000);
-        Gesture.click(Device.width() / 2, Device.height() / 2);
+        click(device.width / 2, device.height / 2);
     },
 
     /**
@@ -229,15 +229,15 @@ const Index = {
     swipeTopTabLeft() {
         let topTag = UiSelector().className('android.widget.HorizontalScrollView').scrollable(true).isVisibleToUser(true).findOne();
         if (!topTag) {
-            Log.log('顶部滑动失败');
+            console.log('顶部滑动失败');
             return null;
         }
 
         if (topTag.scrollBackward()) {
-            Log.log('滑动成功');
+            console.log('滑动成功');
             return true;
         }
-        Log.log('滑动到底了');
+        console.log('滑动到底了');
         return false;
     },
 
@@ -247,12 +247,12 @@ const Index = {
      */
     intoSearchPage() {
         let searchTag = UiSelector().desc('搜索').isVisibleToUser(true).findOne();
-        Log.log(searchTag);
+        console.log(searchTag);
         if (!searchTag) {
-            Log.log('找不到搜索框，无法进入搜索页');
+            console.log('找不到搜索框，无法进入搜索页');
             let tag = UiSelector().text('推荐').findOne().parent();
             console.log(tag);
-            let res = Gesture.click(tag.bounds().right + tag.bounds().width() / 2, tag.bounds().centerY());
+            let res = click(tag.bounds().right + tag.bounds().width() / 2, tag.bounds().centerY());
             Common.sleep(2000 + 1000 * Math.random());
             return res;
         }
@@ -268,7 +268,7 @@ const Index = {
      */
     inRecommend() {
         let tag = UiSelector().descContains("推荐").findOne();
-        Log.log('是否在推荐页', tag);
+        console.log('是否在推荐页', tag);
         if (tag.desc().indexOf('已选中') != -1) {
             return true;
         }

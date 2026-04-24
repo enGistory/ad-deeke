@@ -21,7 +21,7 @@ let Index = {
         }
 
         Common.click(videoTag, 0.2);
-        Log.log('进入 视频号');
+        console.log('进入 视频号');
         Common.sleep(4000 + 2000 * Math.random());
         let iKonw = Common.id('b1k').textContains('我知道了').isVisibleToUser(true).findOne();
         if (iKonw) {
@@ -38,7 +38,7 @@ let Index = {
 
     intoSearchPage() {
         this.intoVideo();
-        Log.log('进入了视频号');
+        console.log('进入了视频号');
         let searchTag = UiSelector().className('android.widget.ImageView').desc('搜索').isVisibleToUser(true).findOne();
         if (!searchTag) {
             throw new Error('找不到搜索入口，无法进入搜索页');

@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -60,19 +61,19 @@ let task = {
 
         this.rp = 0;
         while (true) {
-            Log.log('开始点赞了');
+            console.log('开始点赞了');
             if (storage.get('task_dy_live_barrage_zan_rate', 'int') > Math.random() * 100 && false === DyLive.loopClick(20 + Math.round(20 * Math.random()))) {
                 throw new Error('可能异常');
             }
 
             let msg = this.getMsg(0);
-            Log.log('开始评论了', msg);
+            console.log('开始评论了', msg);
             if (msg && msg.msg && storage.get('task_dy_live_barrage_comment_rate', 'int') > Math.random() * 100 && false === DyLive.loopComment(msg.msg, storage.get('task_dy_live_barrage_comment_emoji_switch', 'bool'))) {
                 throw new Error('可能异常');
             }
 
             let s = (second / 2 + second / 2 * Math.random());
-            Log.log('休眠' + s + '秒')
+            console.log('休眠' + s + '秒')
             tCommon.sleep(s * 1000);
         }
     },
@@ -98,7 +99,7 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

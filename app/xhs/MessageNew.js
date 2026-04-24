@@ -14,10 +14,10 @@ let MessageNew = {
         let tag = UiSelector().className('android.view.ViewGroup').descContains('消息').filter(v => {
             return v.desc().indexOf('未读') !== -1;
         }).isVisibleToUser(true).findOne();
-        Log.log('消息控件', tag);
+        console.log('消息控件', tag);
         console.log('消息控件', tag);
         if (!tag) {
-            Log.log('没有消息');
+            console.log('没有消息');
             return false;
         }
         return true;
@@ -39,7 +39,7 @@ let MessageNew = {
         }).isVisibleToUser(true).findOne();
         if (messageTag) {
             Common.click(messageTag);
-            Log.log('进入消息中心');
+            console.log('进入消息中心');
             Common.sleep(2000 + 500 * Math.random());
             return true;
         }
@@ -82,7 +82,7 @@ let MessageNew = {
         if (tags.length === 0) {
             return false;
         }
-        Log.log('消息：', tags[0].text());
+        console.log('消息：', tags[0].text());
         return tags[tags.length - 1].text();
     },
 
@@ -108,13 +108,13 @@ let MessageNew = {
 
         let k = 10;
         while (k-- > 0) {
-            Log.log('k', k);
+            console.log('k', k);
             //消息
             let tags = UiSelector().className('android.view.ViewGroup').isVisibleToUser(true).filter(v => {
-                return v && v.bounds() && v.bounds().left <= 1 && v.bounds().width() >= Device.width() - 1 && v.parent().className() == 'androidx.recyclerview.widget.RecyclerView';
+                return v && v.bounds() && v.bounds().left <= 1 && v.bounds().width() >= device.width - 1 && v.parent().className() == 'androidx.recyclerview.widget.RecyclerView';
             }).find();
 
-            Log.log('陌生人消息数量', tags.length);
+            console.log('陌生人消息数量', tags.length);
             if (tags.length <= 0) {
                 break;
             }
@@ -126,7 +126,7 @@ let MessageNew = {
             }
             for (let i in tags) {
                 let childs = baseChilds[i].children().find(UiSelector().className('android.widget.TextView').isVisibleToUser(true));
-                Log.log('是否有消息', childs[3]);
+                console.log('是否有消息', childs[3]);
                 if (!childs[3] || isNaN(childs[3].text()) || childs[3].text() * 1 <= 0) {
                     noMsgCount++;
                     continue;
@@ -136,10 +136,10 @@ let MessageNew = {
                 Common.sleep(3000 + 1000 * Math.random());
                 //获取最后一次聊天的消息内容
                 let msg = this.getLastMessageContent();
-                Log.log('msg', msg);
+                console.log('msg', msg);
                 //这里直接私信
                 User.privateMsgTwo(this.getMsg(0, msg));
-                Gesture.back();
+                back();
                 Common.sleep(2000 + 1000 * Math.random());
             }
 
@@ -157,8 +157,8 @@ let MessageNew = {
         if (msg === false) {
             return;//没有消息标签，可能不是私信
         }
-        Log.log('msg', msg);
-        Log.log('粉丝之间的消息处理');
+        console.log('msg', msg);
+        console.log('粉丝之间的消息处理');
         if (!config.ai_back_friend_private_switch) {
             return;
         }
@@ -175,12 +175,12 @@ let MessageNew = {
             return v.desc().indexOf('未读') !== -1;
         }).isVisibleToUser(true).findOne();
         if (!commentCountTag) {
-            Log.log('没有评论消息');
+            console.log('没有评论消息');
             return true;
         }
 
         let allCount = Common.numDeal(commentCountTag.desc());
-        Log.log('消息总数', allCount);
+        console.log('消息总数', allCount);
         if (allCount === 0) {
             return true;
         }
@@ -190,7 +190,7 @@ let MessageNew = {
         let tipTag = UiSelector().className('android.widget.Button').text('不再提醒').isVisibleToUser(true).findOne();
         if (tipTag) {
             Common.click(tipTag, 0.15);
-            Log.log('点击 不再提醒');
+            console.log('点击 不再提醒');
             Common.sleep(2000 + 2000 * Math.random());
         }
 
@@ -198,9 +198,9 @@ let MessageNew = {
         let contains = [];
         while (k-- > 0) {
             let tags = UiSelector().className('android.view.ViewGroup').filter(v => {
-                return v && v.bounds() && v.bounds().left <= 1 && v.bounds().width() >= Device.width() - 1;
+                return v && v.bounds() && v.bounds().left <= 1 && v.bounds().width() >= device.width - 1;
             }).isVisibleToUser(true).find();
-            Log.log('tags', tags.length);
+            console.log('tags', tags.length);
 
             let isDeal = false;
             for (let i in tags) {
@@ -214,7 +214,7 @@ let MessageNew = {
                     return v && v.bounds() && v.bounds().left >= left && v.bounds().top >= top && v.bounds().top + v.bounds().height() <= bottom;
                 }).findOne();
                 if (!isMsgTag) {
-                    Log.log('isMsgTag', '无');
+                    console.log('isMsgTag', '无');
                     continue;
                 }
 
@@ -230,14 +230,14 @@ let MessageNew = {
                 let msgTag = childs[k * 1 + 2];//去掉回复和赞
 
                 let nicknameTag = childs[0];
-                Log.log('msgTag', msgTag);
+                console.log('msgTag', msgTag);
                 if (!msgTag || !msgTag.text()) {
                     continue;
                 }
 
                 let msg = msgTag.text();
                 if (contains.includes(nicknameTag.text() + ':::' + msg)) {
-                    Log.log('已经存在系统评论');
+                    console.log('已经存在系统评论');
                     continue;
                 }
 
@@ -246,7 +246,7 @@ let MessageNew = {
                     return v && v.bounds() && v.bounds().left >= left && v.bounds().top >= top && v.bounds().top + v.bounds().height() <= bottom;
                 }).findOne();
                 if (!backTag) {
-                    Log.log('没有backTag');
+                    console.log('没有backTag');
                     continue;
                 }
 
@@ -266,7 +266,7 @@ let MessageNew = {
             }
 
             if (!isDeal) {
-                Log.log('处理完了');
+                console.log('处理完了');
                 break;
             }
 
@@ -294,17 +294,17 @@ let MessageNew = {
         let commentTag = UiSelector().className('android.widget.RelativeLayout').descContains('评论').isVisibleToUser(true).findOne();
         let allMessageCount = Common.numDeal(zanTag.desc()) + Common.numDeal(focuTag.desc()) + Common.numDeal(commentTag.desc());
         let a_count = Common.numDeal(allMessageTag.desc()) - allMessageCount;
-        Log.log('剩余消息数量：', a_count, allMessageTag.desc(), allMessageCount);
+        console.log('剩余消息数量：', a_count, allMessageTag.desc(), allMessageCount);
         return a_count;
     },
 
     readMessage(config) {
-        Log.log('开始阅读消息');
+        console.log('开始阅读消息');
         try {
             this.interact();//评论消息处理
         } catch (e) {
-            Log.log('interact异常了');
-            Log.log(e);
+            console.log('interact异常了');
+            console.log(e);
             Common.back();
             Common.sleep(2000 + 2000 * Math.random());
         }
@@ -320,11 +320,11 @@ let MessageNew = {
         let kk = 0;
         while (a_count > 0 && k-- > 0) {
             let tags = UiSelector().className('android.view.ViewGroup').isVisibleToUser(true).filter(v => {
-                return v && v.bounds() && v.bounds().left <= 1 && v.bounds().width() >= Device.width() - 1;
+                return v && v.bounds() && v.bounds().left <= 1 && v.bounds().width() >= device.width - 1;
             }).descMatches(/[\s\S]+/).find();
 
-            Log.log('tags', tags.length);
-            Log.log('一轮开始进行');
+            console.log('tags', tags.length);
+            console.log('一轮开始进行');
             for (let i in tags) {
                 let childs = tags[i].children().find(UiSelector().className('android.widget.TextView').isVisibleToUser(true));
                 //过滤非当前查找的控件
@@ -348,8 +348,8 @@ let MessageNew = {
                     continue;
                 }
 
-                Log.log('开始操作：', tvTag.text());
-                Log.log('messageTag', messageTag ? messageTag.text() : 0);
+                console.log('开始操作：', tvTag.text());
+                console.log('messageTag', messageTag ? messageTag.text() : 0);
 
                 //下面将Click分开，主要便于测试工作
                 if (!messageTag) {
@@ -357,7 +357,7 @@ let MessageNew = {
                 }
 
                 if (tvTag.text() === '陌生人消息') {
-                    Log.log('陌生人消息处理');
+                    console.log('陌生人消息处理');
                     if (!config.ai_back_private_switch) {
                         continue;
                     }
@@ -365,7 +365,7 @@ let MessageNew = {
                     Common.sleep(3000 + 2000 * Math.random());
                     this.noUserMessageBack();
                 } else {
-                    Log.log('可能是未知的tvTag', tvTag);//这里统一当做私信来处理
+                    console.log('可能是未知的tvTag', tvTag);//这里统一当做私信来处理
                     //如果是私信，则回复
                     Common.click(tvTag);
                     Common.sleep(3000 + 2000 * Math.random());
@@ -373,13 +373,13 @@ let MessageNew = {
                 }
 
                 a_count--;
-                Log.log('剩余消息数量：', a_count);
-                Gesture.back();
+                console.log('剩余消息数量：', a_count);
+                back();
                 Common.sleep(1000 + 1000 * Math.random());
             }
             //查看消息数是不是为0  不是则滑动
             if (a_count <= 0) {
-                Log.log('没有额外的消息');
+                console.log('没有额外的消息');
                 break;
             }
 

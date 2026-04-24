@@ -10,7 +10,7 @@ let User = {
         } else if (selectText.indexOf('推荐') !== -1) {
             Common.swipeRecommendListOp();
         }
-        Log.log("滑动异常：" + selectText);
+        console.log("滑动异常：" + selectText);
     },
 
     isPrivate() {
@@ -32,7 +32,7 @@ let User = {
         }
 
         //Common.click(videoTag, 0.3);//点击中间的60%
-        Gesture.click(videoTag.bounds().left + videoTag.bounds().width() * 0.7, videoTag.bounds().top + videoTag.bounds().height() * 0.6);
+        click(videoTag.bounds().left + videoTag.bounds().width() * 0.7, videoTag.bounds().top + videoTag.bounds().height() * 0.6);
         statistics.viewVideo();
         statistics.viewTargetVideo();
         Common.sleep(4000 + 3000 * Math.random());
@@ -93,7 +93,7 @@ let User = {
             return v.text() == '发消息';
         }).findOne();
         if (!sendTag) {
-            Log.log('找不到私信按钮');
+            console.log('找不到私信按钮');
             return true;
         }
         Common.click(sendTag, 0.3);
@@ -109,14 +109,14 @@ let User = {
         Common.sleep(1000 + 1000 * Math.random());
 
         sendIptTag = UiSelector().className('android.widget.EditText').isVisibleToUser(true).findOne();
-        Log.log('开始设置私信', msg);
+        console.log('开始设置私信', msg);
         sendIptTag.setText(msg);
         Common.sleep(1500 + 1200 * Math.random());
 
         //发送
         let sendBtnTags = UiSelector().className('android.widget.TextView').isVisibleToUser(true).text('发送').find();
         Common.click(sendBtnTags[sendBtnTags.length - 1], 0.2);
-        Log.log('点击发送', sendBtnTags[sendBtnTags.length - 1]);
+        console.log('点击发送', sendBtnTags[sendBtnTags.length - 1]);
         statistics.privateMsg();
         Common.sleep(1500 + 500 * Math.random());
         Common.back();
@@ -129,7 +129,7 @@ let User = {
             return (v.className() == 'android.widget.TextView' && v.parent().className() == 'android.widget.FrameLayout') || v.className() == 'android.widget.Button';
         }).isVisibleToUser(true).textContains('关注').findOne();
         if (focusTag && focusTag.text() != '关注') {
-            Log.log('已经关注过了');
+            console.log('已经关注过了');
             return true;
         }
         return false;
@@ -171,13 +171,13 @@ let User = {
         }
 
         let workCount;
-        Log.log('text', text);
+        console.log('text', text);
         if (text.indexOf('|') != -1) {
             workCount = tag.text().split('|')[0].replace('笔记', '').replace('·', '').replace(' ', '');
         } else {
             workCount = tag.text().replace('笔记', '').replace('·', '').replace(' ', '');
         }
-        Log.log('workCount', workCount);
+        console.log('workCount', workCount);
         return this.dealNum(workCount);
     },
 

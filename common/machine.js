@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let storage = require('common/storage.js');
 let machine = {
     db() {
@@ -22,13 +23,13 @@ let machine = {
 
         let t = [];
         for (let i in task) {
-            //Log.log(task[i]);
+            //console.log(task[i]);
             if (task[i].state !== true) {
                 continue;
             }
 
             let detail = storage.getTaskDetail(task[i].index);
-            //Log.log(detail);
+            //console.log(detail);
             if (params.isCity !== undefined && !!detail.taskRule.is_city * 1 !== params.isCity) {
                 continue;
             }
@@ -512,7 +513,7 @@ let machine = {
             type = "string";
         }
         let db = this.db();
-        Log.log("key:" + key + ":type:" + type);
+        console.log("key:" + key + ":type:" + type);
         if (type == "string") {
             return db.get(key);
         } else if (type == 'int') {

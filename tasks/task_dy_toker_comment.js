@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyIndex = require("app/dy/Index");
 let DySearch = require("app/dy/Search");
@@ -68,8 +69,8 @@ let task = {
         }
 
         kw = tCommon.splitKeyword(kw);
-        Log.log('账号：', input);
-        Log.log('关键词：', kw);
+        console.log('账号：', input);
+        console.log('关键词：', kw);
 
         if (this.index >= input.length) {
             this.index = 0;
@@ -98,7 +99,7 @@ let task = {
             let title = DyVideo.getContent();
             let commentCount = DyVideo.getCommentCount();
             if (commentCount === 0 || this.contents.includes(title)) {
-                Log.log('下一个视频');
+                console.log('下一个视频');
                 DyVideo.next();
                 tCommon.sleep(3000);
                 continue;
@@ -113,15 +114,15 @@ let task = {
                 let comments = DyComment.getList();
                 for (let k in comments) {
                     if (!comments[k]['content'] || !this.includesKw(comments[k]['content'], kw) || this.nicknames.includes(comments[k].nickname)) {
-                        Log.log('数据：', comments[k]['content'], kw, this.nicknames.includes(comments[k].nickname));
+                        console.log('数据：', comments[k]['content'], kw, this.nicknames.includes(comments[k].nickname));
                         continue;
                     }
 
                     if (machine.get('task_dy_toker_comment_' + douyin + '_' + comments[k].nickname, 'bool')) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
-                    Log.log('找到了关键词', comments[k]['content']);
+                    console.log('找到了关键词', comments[k]['content']);
 
                     try {
                         if (DyComment.isZan()) {
@@ -130,7 +131,7 @@ let task = {
                             DyComment.clickZan(comments[k]);
                         }
                     } catch (e) {
-                        Log.log('异常处理：', e);
+                        console.log('异常处理：', e);
                         continue;
                     }
 
@@ -139,14 +140,14 @@ let task = {
                     try {
                         DyComment.intoUserPage(comments[k]);
                     } catch (e) {
-                        Log.log('进入用户页异常处理：', e);
+                        console.log('进入用户页异常处理：', e);
                         break;
                     }
                     //私密账号
                     if (DyUser.isPrivate()) {
                         tCommon.back();
                         tCommon.sleep(500);
-                        Log.log('私密账号');
+                        console.log('私密账号');
                         continue;
                     }
 
@@ -154,20 +155,20 @@ let task = {
                     System.setAccessibilityMode('!fast');
                     try {
                         if (DyVideo.intoUserVideo()) {
-                            Log.log('有视频，直接操作视频引流');
+                            console.log('有视频，直接操作视频引流');
                             DyVideo.clickZan();
                             let msg = this.getMsg(0, DyVideo.getContent());
                             if (msg) {
                                 DyVideo.openComment(!!DyVideo.getCommentCount());
-                                Log.log('开启评论窗口');
+                                console.log('开启评论窗口');
                                 DyComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                                Log.log('评论了');
+                                console.log('评论了');
                                 tCommon.back(2);//视频页面回到用户页面
                             } else {
                                 tCommon.back();//从视频页面到用户页面
                             }
                         } else {
-                            Log.log('无视频，直接操作关注和私信引流');
+                            console.log('无视频，直接操作关注和私信引流');
                             DyUser.focus();
                             let msg = this.getMsg(1, comments[k].nickname, DyUser.getAge(), DyUser.getGender());
                             if (msg) {
@@ -175,7 +176,7 @@ let task = {
                             }
                         }
                     } catch (e) {
-                        Log.log('异常了', e);
+                        console.log('异常了', e);
                         tCommon.sleep(2000);
                         DyUser.backHome();
                     }
@@ -184,16 +185,16 @@ let task = {
                     tCommon.sleep(1000);
                 }
 
-                Log.log('下一页评论');
+                console.log('下一页评论');
                 if (!tCommon.swipeCommentListOp()) {
                     tCommon.back();
                     tCommon.sleep(1000);
-                    Log.log('到底了');
+                    console.log('到底了');
                     break;
                 }
                 tCommon.sleep(1500 + 500 * Math.random());
             }
-            Log.log('下一个视频');
+            console.log('下一个视频');
             this.contents.push(title);
             if (!DyVideo.next()) {
                 break;
@@ -207,7 +208,7 @@ let task = {
             return "break";
         } else {
             FloatDialogs.toast('一个账号完成，休息3分钟');
-            Log.log('一个账号完成，休息3分钟');
+            console.log('一个账号完成，休息3分钟');
             tCommon.sleep(180 * 1000);//休眠十分钟
         }
         this.contents = [];
@@ -216,7 +217,7 @@ let task = {
 }
 
 let input = machine.get('task_dy_toker_comment_account');
-Log.log("input内容：" + machine.get('task_dy_toker_comment_account', 'string'));
+console.log("input内容：" + machine.get('task_dy_toker_comment_account', 'string'));
 if (!input) {
     FloatDialogs.toast('请输入账号');
     System.exit();
@@ -224,7 +225,7 @@ if (!input) {
 
 let kw = machine.get('task_dy_toker_comment_kw');
 
-Log.log("keyword：" + machine.get('task_dy_toker_comment_kw'));
+console.log("keyword：" + machine.get('task_dy_toker_comment_kw'));
 if (!kw) {
     FloatDialogs.toast('请输入关键词');
     System.exit();
@@ -255,7 +256,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

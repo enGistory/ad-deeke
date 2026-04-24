@@ -39,9 +39,9 @@ let Index = {
         if (!localTag.isSelected()) {
             localTag.parent().click();
             Common.sleep(4000 + 2000 * Math.random());
-            Log.log('切换到同城');
+            console.log('切换到同城');
         } else {
-            Log.log('已经在同城');
+            console.log('已经在同城');
             Common.sleep(2000 + 1000 * Math.random());
         }
 

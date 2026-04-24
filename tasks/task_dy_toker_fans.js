@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common.js');
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -39,7 +40,7 @@ let task = {
             douyin: DyUser.getDouyin(),
         }
 
-        Log.log(JSON.stringify({
+        console.log(JSON.stringify({
             '账号：': this.me.douyin,
             '昵称：': this.me.nickname,
         }));
@@ -69,7 +70,7 @@ let task = {
 
 let settingData = machine.getFansSettingRate();//weilan31045
 
-Log.log('settingData', settingData);
+console.log('settingData', settingData);
 console.log(machine.getMsg(0));
 console.log(settingData.opCount);
 
@@ -85,7 +86,7 @@ Engines.executeScript("unit/dialogClose.js");
 
 let thr = undefined;
 while (true) {
-    Log.log('日志开始');
+    console.log('日志开始');
     task.log();
     try {
         let res = task.run(settingData);
@@ -102,7 +103,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let DyCommon = require('app/dy/Common.js');
 let DyUser = require('app/dy/User.js');
 let DyVideo = require('app/dy/Video.js');
@@ -46,7 +47,7 @@ let task = {
     testTask() {
         //查看是不是进入了指定页面，是的话才开始运行
         let config = this.getConfig();
-        Log.log("配置信息：", config);
+        console.log("配置信息：", config);
         let count = 0;
         let errorContainsCount = 0;
         while (true) {
@@ -54,7 +55,7 @@ let task = {
                 DyCommon.sleep(3000);
                 System.toast('开始执行，剩余数量：' + (config.runTimes - count));
                 let contains = DyCommon.id('root_layout').isVisibleToUser(true).find();
-                Log.log("找到的内容数量：", contains.length);
+                console.log("找到的内容数量：", contains.length);
                 if (contains.length == 0) {
                     if (errorContainsCount++ >= 3) {
                         errorCount = 0;
@@ -65,7 +66,7 @@ let task = {
                 errorContainsCount = 0;
                 for (let i in contains) {
                     DyCommon.sleep(config.intevalSecond * 1000);
-                    Log.log(contains[i]);
+                    console.log(contains[i]);
 
                     contains = DyCommon.id('root_layout').isVisibleToUser(true).find();
                     contains[i].click();
@@ -91,19 +92,19 @@ let task = {
                         continue;
                     }
 
-                    Log.log("抖音号：", account);
+                    console.log("抖音号：", account);
                     let gender = DyUser.getGender();
-                    Log.log('性别', gender, config.gender);
+                    console.log('性别', gender, config.gender);
                     if (!config.gender.includes(gender)) {
                         DyCommon.back();
                         FloatDialogs.toast('性别不符合要求');
-                        Log.log('性别不符合要求');
+                        console.log('性别不符合要求');
                         continue;
                     }
 
                     machine.set("task_dy_friend_change_" + account, true);
                     let fansCount = DyUser.getFansCount();
-                    Log.log("粉丝数量：", fansCount);
+                    console.log("粉丝数量：", fansCount);
                     if (fansCount < config.fansMin || fansCount > config.fansMax) {
                         DyCommon.back();
                         FloatDialogs.toast('粉丝数不符合要求');
@@ -111,7 +112,7 @@ let task = {
                     }
 
                     let workCount = DyUser.getWorksCount();
-                    Log.log("作品数量：", workCount);
+                    console.log("作品数量：", workCount);
                     if (workCount < config.workMin) {
                         DyCommon.back();
                         FloatDialogs.toast('作品数不符合要求');
@@ -120,7 +121,7 @@ let task = {
 
                     let isOp = false;
                     if (config.op.includes("2") && DyVideo.intoUserVideo()) {
-                        Log.log("执行进入视频");
+                        console.log("执行进入视频");
                         DyCommon.sleep(config.workWait * 1000);
                         if (DyVideo.isZan()) {
                             FloatDialogs.toast('已经点赞了');
@@ -132,16 +133,16 @@ let task = {
                         DyCommon.back();
                         DyCommon.sleep(1000 + 500 * Math.random());
 
-                        let bottom = Device.height() - 200 - Math.random() * 300;
+                        let bottom = device.height - 200 - Math.random() * 300;
                         let top = bottom - 400 - Math.random() * 200;
-                        let left = Device.width() * 0.1 + Math.random() * (Device.width() * 0.8);
-                        Gesture.swipe(left, top, left, bottom, 300);
+                        let left = device.width * 0.1 + Math.random() * (device.width * 0.8);
+                        swipe(left, top, left, bottom, 300);
                         DyCommon.sleep(500 + 500 * Math.random());
                     }
 
                     //查看是否关注
                     if (config.op.includes("0")) {
-                        Log.log("执行关注");
+                        console.log("执行关注");
                         if (DyUser.isFocus()) {
                             FloatDialogs.toast('已关注，不操作');
                         } else {
@@ -152,7 +153,7 @@ let task = {
                     }
 
                     if (config.op.includes("1")) {
-                        Log.log("执行私信");
+                        console.log("执行私信");
                         //如果
                         if (config.privateType.includes("0") && config.privateType.includes("1")) {
                             DyUser.privateMsg(this.getMsg(1, nickname).msg);
@@ -168,33 +169,33 @@ let task = {
 
                     if (isOp) {
                         count++;
-                        Log.log('操作次数：' + count + "/" + config.runTimes);
+                        console.log('操作次数：' + count + "/" + config.runTimes);
                     }
 
                     DyCommon.sleep(config.homeWait * 1000);//主页停留
                     DyCommon.back();
                     DyCommon.sleep(500, 500);
                     if (DyCommon.aId('text1').descContains('粉丝').isVisibleToUser(true).findOne() || DyCommon.aId('text1').textContains('粉丝').isVisibleToUser(true).findOne()) {
-                        Log.log("在列表页面了");
+                        console.log("在列表页面了");
                     } else {
                         DyCommon.back();
                     }
                 }
 
                 DyCommon.sleep(1000);
-                Log.log("执行滑动");
+                console.log("执行滑动");
                 //判断是粉丝还是关注
                 if (!task.swipe()) {
-                    Log.log('滑动到底了');
+                    console.log('滑动到底了');
                     return true;
                 }
             } catch (e) {
                 if (!DyCommon.aId('text1').descContains('粉丝').isVisibleToUser(true).findOne() && !DyCommon.aId('text1').textContains('粉丝').isVisibleToUser(true).findOne()) {
-                    Log.log("找不到标签，返回了");
+                    console.log("找不到标签，返回了");
                     DyCommon.back();
                     DyCommon.sleep(2000);
                 }
-                Log.log(e);
+                console.log(e);
             }
         }
     },
@@ -219,6 +220,6 @@ while (true) {
 
         DyCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
     }
 }

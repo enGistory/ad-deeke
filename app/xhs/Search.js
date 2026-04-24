@@ -20,7 +20,7 @@ let Search = {
             throw new Error('没有找到搜索点击按钮');
         }
 
-        Log.log('searchBtnTag', searchBtnTag);
+        console.log('searchBtnTag', searchBtnTag);
         Common.click(searchBtnTag, 0.15);
         Common.sleep(4000 + 2000 * Math.random());
     },
@@ -63,7 +63,7 @@ let Search = {
                 return v.text() != '赞助' && v.parent().className() == 'android.widget.FrameLayout';
             }));
             if (!child) {
-                Log.log('child为null', child);
+                console.log('child为null', child);
                 continue;
             }
 

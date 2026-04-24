@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common.js');
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -54,7 +55,7 @@ let task = {
 
 let settingData = machine.getFocusSettingRate();//weilan31045
 
-Log.log('settingData', settingData);
+console.log('settingData', settingData);
 console.log(machine.getMsg(0));
 console.log(settingData.opCount);
 
@@ -84,7 +85,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

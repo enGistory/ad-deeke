@@ -8,8 +8,8 @@ const Video = {
      */
     next() {
         //推荐页面滑动视频
-        let w = Device.width();
-        let h = Device.height();
+        let w = device.width;
+        let h = device.height;
 
         let x = w * (0.45 + Math.random() * 0.1);
         let startY = h * (0.80 + Math.random() * 0.05);
@@ -17,7 +17,7 @@ const Video = {
 
         let duration = 250 + Math.random() * 150;
 
-        return Gesture.swipe(x, startY, x, endY, duration);
+        return swipe(x, startY, x, endY, duration);
     },
 
     /**
@@ -26,7 +26,7 @@ const Video = {
      */
     getZanTag() {
         let tag = UiSelector().className('android.widget.LinearLayout').descContains('点赞').clickable(true).isVisibleToUser(true).findOne();
-        Log.log(tag);
+        console.log(tag);
         if (tag) {
             //900 1208 180 201
             console.log(tag.bounds().left, tag.bounds().top, tag.bounds().width(), tag.bounds().height());
@@ -65,7 +65,7 @@ const Video = {
             statistics.zan();
             return res;
         }
-        Log.log('点赞失败');
+        console.log('点赞失败');
         return false;
     },
 
@@ -75,7 +75,7 @@ const Video = {
      */
     getCommentTag() {
         let tag = UiSelector().className('android.widget.LinearLayout').descContains('评论').clickable(true).isVisibleToUser(true).findOne();
-        Log.log("评论标签：：：", tag.desc(), tag);
+        console.log("评论标签：：：", tag.desc(), tag);
         if (tag) {
             return tag;
         }
@@ -262,7 +262,7 @@ const Video = {
 
         console.log("直播1检测完成");
         let tag = UiSelector().descContains('直播中').filter((v) => {
-            return v && v.bounds() && v.bounds().top > Device.height() / 7 && v.bounds().top < Device.height() * 0.7 && v.bounds().left > Device.width() * 0.8;
+            return v && v.bounds() && v.bounds().top > device.height / 7 && v.bounds().top < device.height * 0.7 && v.bounds().left > device.width * 0.8;
         }).isVisibleToUser(true).exists();
 
         console.log("直播2检测完成");
@@ -275,7 +275,7 @@ const Video = {
      */
     viewDetail() {
         let tags = UiSelector().descMatches(/(查看|了解详情)/).isVisibleToUser(true).findOne() || UiSelector().textMatches(/(查看|了解详情)/).isVisibleToUser(true).findOne();
-        Log.log('广告', tags);
+        console.log('广告', tags);
         if (tags) {
             return true;
         }
@@ -289,7 +289,7 @@ const Video = {
      */
     intoUserPage() {
         let nicknameTag = this.getTitleTag();
-        Log.log(nicknameTag);
+        console.log(nicknameTag);
         let res = nicknameTag.click();
         Common.sleep(3000 + Math.random() * 1000);
         statistics.viewUser();//目标视频数量加1
@@ -302,7 +302,7 @@ const Video = {
      */
     intoLocalUserPage() {
         let nicknameTag = this.getTitleTag();
-        Log.log(nicknameTag);
+        console.log(nicknameTag);
         let res = nicknameTag.click();
         Common.sleep(3000 + Math.random() * 1000);
         let closeTag = UiSelector().className('android.widget.Button').desc('关闭').isVisibleToUser(true).findOne();
@@ -442,13 +442,13 @@ const Video = {
             info.title = params['title'];
         }
 
-        Log.log('同城数据');
+        console.log('同城数据');
         if (isCity) {
-            Log.log('同城数据1');
+            console.log('同城数据1');
             info.distance = this.getDistance();
         }
 
-        Log.log('同城数据结束', info);
+        console.log('同城数据结束', info);
 
         return info;
     },
@@ -471,16 +471,16 @@ const Video = {
             return false;
         }
 
-        let bottom = Device.height() - 200 - Math.random() * 300;
+        let bottom = device.height - 200 - Math.random() * 300;
         let top = bottom - 400 - Math.random() * 200;
-        let left = Device.width() * 0.1 + Math.random() * (Device.width() * 0.8);
-        Gesture.swipe(left, bottom, left, top, 300);
+        let left = device.width * 0.1 + Math.random() * (device.width * 0.8);
+        swipe(left, bottom, left, top, 300);
         Common.sleep(2200 + 300 * Math.random());
 
         //这里需要判断是否是商家
         if (!workTag.isSelected()) {
             workTag.click();
-            Log.log('点击workTag');
+            console.log('点击workTag');
             Common.sleep(2000);
         }
 
@@ -501,8 +501,8 @@ const Video = {
                 }
             }
 
-            Log.log('最小赞', baseZanCount);
-            Log.log("容器", containers[videoIndex]);
+            console.log('最小赞', baseZanCount);
+            console.log("容器", containers[videoIndex]);
             //注意，这里偶尔通过tag.click点不进去
             res = Common.click(containers[videoIndex]);
         } else {

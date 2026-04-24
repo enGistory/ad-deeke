@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common.js');
 let DyUser = require('app/dy/User.js');
 let DyVideo = require('app/dy/Video.js');
@@ -44,7 +45,7 @@ let task = {
     testTask() {
         //查看是不是进入了指定页面，是的话才开始运行
         let config = this.getConfig();
-        Log.log("配置信息：", config);
+        console.log("配置信息：", config);
         let count = 0;
         let errorCount = 0;
         let errorContainsCount = 0;
@@ -56,7 +57,7 @@ let task = {
                 let contains = UiSelector().className('android.widget.LinearLayout').isVisibleToUser(true).filter(v => {
                     return v.parent().className() == 'androidx.recyclerview.widget.RecyclerView';
                 }).find();
-                Log.log("找到的内容数量：", contains.length);
+                console.log("找到的内容数量：", contains.length);
                 if (contains.length == 0) {
                     if (errorContainsCount++ >= 3) {
                         throw new Error("3次找不到container内容");
@@ -68,10 +69,10 @@ let task = {
                 for (let i in contains) {
                     tCommon.sleep(config.intevalSecond * 1000);
                     let nicknameTag = contains[i].children().findOne(UiSelector().className('android.widget.TextView').isVisibleToUser(true));
-                    Log.log(nicknameTag);
+                    console.log(nicknameTag);
                     if (!nicknameTag) {
                         System.generateWindowElements();
-                        Log.log('找不到昵称标签', contains[i]);
+                        console.log('找不到昵称标签', contains[i]);
                         if (errorCount++ > 3) {
                             errorCount = 0;
                             throw new Error("3次找不到昵称");
@@ -85,7 +86,7 @@ let task = {
                     statistics.viewUser();
                     let nickname = nicknameTag.text();
                     count++;
-                    Log.log('操作次数：' + count + "/" + config.runTimes);
+                    console.log('操作次数：' + count + "/" + config.runTimes);
                     if (count >= config.runTimes) {
                         System.toast('运行次数达到了');
                         return true;
@@ -104,11 +105,11 @@ let task = {
                         continue;
                     }
 
-                    Log.log("抖音号：", account);
+                    console.log("抖音号：", account);
                     machine.set("task_dy_zan_back_" + account, true);
 
                     let fansCount = DyUser.getFansCount();
-                    Log.log("粉丝数量：", fansCount);
+                    console.log("粉丝数量：", fansCount);
                     if (fansCount < config.fansMin || fansCount > config.fansMax) {
                         tCommon.back();
                         System.toast('粉丝数不符合要求');
@@ -116,7 +117,7 @@ let task = {
                     }
 
                     let workCount = DyUser.getWorksCount();
-                    Log.log("作品数量：", workCount);
+                    console.log("作品数量：", workCount);
                     if (workCount < config.workMin) {
                         tCommon.back();
                         System.toast('作品数不符合要求');
@@ -124,7 +125,7 @@ let task = {
                     }
 
                     if (config.op.includes("2") && DyVideo.intoUserVideo()) {
-                        Log.log("执行进入视频");
+                        console.log("执行进入视频");
                         tCommon.sleep(config.workWait * 1000);
                         if (DyVideo.isZan()) {
                             System.toast('已经点赞了');
@@ -137,7 +138,7 @@ let task = {
 
                     //查看是否关注
                     if (config.op.includes("0")) {
-                        Log.log("执行关注");
+                        console.log("执行关注");
                         if (DyUser.isFocus()) {
                             System.toast('已关注，不操作');
                         } else {
@@ -147,7 +148,7 @@ let task = {
                     }
 
                     if (config.op.includes("1")) {
-                        Log.log("执行私信");
+                        console.log("执行私信");
                         DyUser.privateMsg(this.getMsg(1, nickname).msg);
                     }
 
@@ -157,27 +158,27 @@ let task = {
                     if (UiSelector().textContains('赞').isVisibleToUser(true).filter(v => {
                         return v.isSelected();
                     }).findOne()) {
-                        Log.log('在列表页面了');
+                        console.log('在列表页面了');
                     } else {
                         tCommon.back();//返回
                     }
                 }
 
                 tCommon.sleep(1000);
-                Log.log("执行滑动");
+                console.log("执行滑动");
                 if (!task.swipe()) {
                     return true;
                 }
             } catch (e) {
-                Log.log(e);
+                console.log(e);
                 if (!UiSelector().textContains('赞').isVisibleToUser(true).filter(v => {
                     return v.isSelected();
                 }).findOne()) {
-                    Log.log("找不到标签，返回了");
+                    console.log("找不到标签，返回了");
                     tCommon.back();
                     tCommon.sleep(2000);
                 } else {
-                    Log.log('滑动一下，解决问题');
+                    console.log('滑动一下，解决问题');
                     task.swipe();
                 }
             }
@@ -204,6 +205,6 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
     }
 }

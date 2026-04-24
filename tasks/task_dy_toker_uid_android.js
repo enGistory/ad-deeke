@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common');
 let machine = require('common/machine');
 let storage = require('common/storage');
@@ -25,70 +26,70 @@ let dy = {
     intoUserVideo() {
         let videoCountTag = UiSelector().descContains('作品').isVisibleToUser(true).findOnce();
         if (!videoCountTag) {
-            Log.log('没有作品');
+            console.log('没有作品');
             return false;
         }
 
         if (!videoCountTag.isSelected()) {
             tCommon.click(videoCountTag, 0.2);
-            Log.log('点击了作品');
+            console.log('点击了作品');
             tCommon.sleep(1000 + 1000 * Math.random());
         }
 
         let containerTag = tCommon.id('container').isVisibleToUser(true).findOne();
         if (!containerTag) {
-            Log.log('没有containerTag');
+            console.log('没有containerTag');
             return false;
         }
 
         tCommon.click(containerTag, 0.3);
-        Log.log('进入视频');
+        console.log('进入视频');
         tCommon.sleep(3000 + 3000 * Math.random());
         //检查是否进入了视频
         if (this.getAvatar()) {
-            Log.log('没有进入视频');
+            console.log('没有进入视频');
             return false;
         }
 
-        Log.log('已进入视频');
+        console.log('已进入视频');
         return true;
     },
 
     likeVideo() {
         let likeTag = UiSelector().descContains('点赞').isVisibleToUser(true).findOne();
         if (!likeTag) {
-            Log.log('没有找到点赞按钮');
+            console.log('没有找到点赞按钮');
             return false;
         }
 
         if (likeTag.desc().includes('未点赞')) {
             tCommon.click(likeTag, 0.3);
             tCommon.sleep(1000 + 1000 * Math.random());
-            Log.log('点赞了', likeTag.bounds());
+            console.log('点赞了', likeTag.bounds());
         }
 
-        Log.log('历史点赞过了');
+        console.log('历史点赞过了');
         return true;
     },
 
     commentVideo(msgFunc) {
         let CommentCountTag = UiSelector().descContains('评论').className('android.widget.ImageView').isVisibleToUser(true).findOne();
         if (!CommentCountTag) {
-            Log.log('没有找到评论按钮');
+            console.log('没有找到评论按钮');
             return false;
         }
 
         let count = tCommon.numDeal(CommentCountTag.desc());
         let title = DyVideo.getContent();
         if (count > 0) {
-            Log.log('评论数大于0');
+            console.log('评论数大于0');
             tCommon.click(CommentCountTag, 0.2);
             tCommon.sleep(3000 + 2000 * Math.random());
             let iptTag = UiSelector().className('android.widget.EditText').isVisibleToUser(true).filter(v => {
                 return v.isEditable();
             }).findOne();
             if (!iptTag) {
-                Log.log('没有找到输入框');
+                console.log('没有找到输入框');
                 return false;
             }
             tCommon.click(iptTag, 0.2);
@@ -103,7 +104,7 @@ let dy = {
             return v.isEditable() && v.isFocused();
         }).findOne();
         if (!iptTag) {
-            Log.log('没有找到输入框');
+            console.log('没有找到输入框');
             return false;
         }
         iptTag.setText(msgFunc(title));
@@ -112,15 +113,15 @@ let dy = {
         // @ts-ignore
         let btnTag = UiSelector().className('android.widget.TextView').text('发送').isVisibleToUser(true).filter(v => {
             // @ts-ignore
-            return v.text() == '发送' && v.bounds().left > Device.width() * 0.6;
+            return v.text() == '发送' && v.bounds().left > device.width * 0.6;
         }).findOne();
         if (!btnTag) {
-            Log.log('没有找到发送按钮');
+            console.log('没有找到发送按钮');
             return false;
         }
         tCommon.click(btnTag, 0.2);
         tCommon.sleep(1000 + 1000 * Math.random());
-        Log.log('评论成功', msg);
+        console.log('评论成功', msg);
         return true;
     },
 
@@ -131,38 +132,38 @@ let dy = {
         }).isVisibleToUser(true).findOnce();
 
         if (!focusTag) {
-            Log.log('没有找到关注按钮');
+            console.log('没有找到关注按钮');
             return false;
         }
 
         if (focusTag.text() == '已关注' || focusTag.text() == '互相关注') {
-            Log.log('已关注', focusTag.text());
+            console.log('已关注', focusTag.text());
             return false;
         }
 
         tCommon.click(focusTag, 0.2);
         tCommon.sleep(1000 + 1000 * Math.random());
-        Log.log('关注成功');
+        console.log('关注成功');
         return true;
     },
 
     privateMsg(msg) {
         let moreTag = UiSelector().descContains('更多').filter(v => {
             // @ts-ignore
-            return v.desc() == '更多' && v.getHintText() == '按钮' && v.bounds().top < Device.height() / 4;
+            return v.desc() == '更多' && v.getHintText() == '按钮' && v.bounds().top < device.height / 4;
         }).isVisibleToUser(true).findOne();
         if (!moreTag) {
-            Log.log('没有更多按钮');
+            console.log('没有更多按钮');
             return false;
         }
         tCommon.click(moreTag, 0.3);
         tCommon.sleep(1000 + 1000 * Math.random());
 
         let sendMsgTag = UiSelector().className('android.widget.TextView').textContains('发私信').filter(v => {
-            return v.bounds().top > Device.height() / 2;
+            return v.bounds().top > device.height / 2;
         }).isVisibleToUser(true).findOne();
         if (!sendMsgTag) {
-            Log.log("没有找到发送私信按钮");
+            console.log("没有找到发送私信按钮");
             return false;
         }
 
@@ -173,7 +174,7 @@ let dy = {
             return v.isEditable();
         }).isVisibleToUser(true).findOne();
         if (!iptTag) {
-            Log.log("没有找到发送私信输入框");
+            console.log("没有找到发送私信输入框");
             return false;
         }
 
@@ -185,7 +186,7 @@ let dy = {
             return v.isEditable() && v.isFocused();
         }).isVisibleToUser(true).findOne();
         if (!iptTag) {
-            Log.log('没有找到点击后的输入框');
+            console.log('没有找到点击后的输入框');
             return true;
         }
 
@@ -193,13 +194,13 @@ let dy = {
         tCommon.sleep(1000 + 1000 * Math.random());
         let btnTag = UiSelector().className('android.widget.ImageView').desc('发送').isVisibleToUser(true).findOne();
         if (!btnTag) {
-            Log.log('没有找到发送按钮');
+            console.log('没有找到发送按钮');
             return false;
         }
         tCommon.click(btnTag, 0.25);
         tCommon.sleep(1000 + 1000 * Math.random());
         tCommon.back(2);
-        Log.log('消息已发送', msg);
+        console.log('消息已发送', msg);
         return true;
     }
 }
@@ -236,13 +237,13 @@ let task = {
     run() {
         this.log();
         let config = task.getConfig();
-        Log.log('配置', config);
+        console.log('配置', config);
 
         let uids = config.uids.split("\n");
         for (let uid of uids) {
-            Log.log('开始操作uid', uid);
+            console.log('开始操作uid', uid);
             if (Storage.getBoolean('dy_uid_' + uid)) {
-                Log.log('uid存在', uid);
+                console.log('uid存在', uid);
                 continue;
             }
             App.gotoIntent('snssdk1128://user/profile/' + uid);
@@ -251,13 +252,13 @@ let task = {
             //看看是否存在用户，不存在则下一个
             let avatarTag = dy.getAvatar();
             if (!avatarTag) {
-                Log.log('用户不存在', uid);
+                console.log('用户不存在', uid);
                 continue;
             }
 
             let gender = dy.getGender();
             if (!config.gender.includes(gender)) {
-                Log.log('性别不匹配', config.gender, gender);
+                console.log('性别不匹配', config.gender, gender);
                 continue;
             }
 
@@ -269,13 +270,13 @@ let task = {
                 if (config.type.includes(1)) {
                     dy.commentVideo((title) => task.getMsg(0, title).msg);
                     tCommon.back();//返回到主页
-                    Log.log('评论返回到视频');
+                    console.log('评论返回到视频');
                 }
 
                 tCommon.back();//返回到主页
-                Log.log('返回到用户主页');
+                console.log('返回到用户主页');
                 if (!dy.getAvatar()) {
-                    Log.log('没有返回回来，再操作一次');
+                    console.log('没有返回回来，再操作一次');
                     tCommon.sleep(1000);
                     tCommon.back();
                 }
@@ -305,6 +306,6 @@ while (true) {
     try {
         task.run();
     } catch (e) {
-        Log.log('出错了', e);
+        console.log('出错了', e);
     }
 }

@@ -9,23 +9,23 @@ let User = {
      */
     privateMsg(msg) {
         if (this.isPrivate()) {
-            Log.log('私密账号');
+            console.log('私密账号');
             return false;
         }
 
         let settingTag = Common.id('more_btn').isVisibleToUser(true).findOne();
         if (!settingTag) {
-            Log.log('找不到setting按钮');
+            console.log('找不到setting按钮');
             return false;
         }
 
         settingTag.click();
-        Log.log("私信");
+        console.log("私信");
         Common.sleep(1500 + 500 * Math.random());
 
         let sendTag = UiSelector().text('发私信').className('android.widget.TextView').isVisibleToUser(true).findOnce();
         if (!sendTag) {
-            Log.log('找不到发私信按钮');
+            console.log('找不到发私信按钮');
             return false;
         }
 
@@ -50,7 +50,7 @@ let User = {
         }).findOne();
 
         if (!textTag) {
-            Log.log('找不到发私信输入框');//可能是企业号，输入框被隐藏了
+            console.log('找不到发私信输入框');//可能是企业号，输入框被隐藏了
             Common.back();
             return false;
         }
@@ -60,15 +60,15 @@ let User = {
 
         let sendTextTag = sendTag = Common.id('send_btn').isVisibleToUser(true).findOne();
         if (!sendTextTag) {
-            Log.log('发送消息失败');
+            console.log('发送消息失败');
             return false;
         }
 
         let res = sendTextTag.click();
-        Log.log("私信发送完成");
+        console.log("私信发送完成");
         statistics.privateMsg();
         Common.sleep(1500 + Math.random() * 500);
-        Log.log("成功：返回2次");
+        console.log("成功：返回2次");
         Common.back(1);
         return res;
     },
@@ -253,7 +253,7 @@ let User = {
      * @returns {boolean}
      */
     isPrivate() {
-        Log.log("是否是私密账号？");
+        console.log("是否是私密账号？");
         if (UiSelector().textContains('私密').findOnce() ? true : false) {
             return true;
         }
@@ -268,7 +268,7 @@ let User = {
             return true;
         }
 
-        Log.log("不是私密账号");
+        console.log("不是私密账号");
         return false;
     },
 
@@ -317,7 +317,7 @@ let User = {
         }).descContains('关注').findOne();//text(已关注) || text(互相关注)
         if (hasFocusTag && (hasFocusTag.desc() == '已关注' || hasFocusTag.desc() == '互相关注')) {
             hasFocusTag.click();
-            Log.log('点击了已关注')
+            console.log('点击了已关注')
             Common.sleep(1500);
             //真正地点击取消
             let res = false;
@@ -333,11 +333,11 @@ let User = {
         }
 
         if (!this.isFocus()) {
-            Log.log('取消关注了');
+            console.log('取消关注了');
             return true;
         }
 
-        Log.log('没有取消关注');
+        console.log('没有取消关注');
         return false;
     },
 

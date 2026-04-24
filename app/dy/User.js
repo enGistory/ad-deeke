@@ -15,13 +15,13 @@ const User = {
             settingTag = UiSelector().descContains('复制名字').clickable(true).findOne();
             if (!settingTag) {
                 Common.back();
-                System.sleep(1000);
+                sleep(1000);
                 continue;
             }
-            Log.log('返回到了用户主页');
+            console.log('返回到了用户主页');
             return true;
         } while (i-- > 0 && !settingTag);
-        Log.log('返回用户主页失败');
+        console.log('返回用户主页失败');
         return false;
     },
 
@@ -36,12 +36,12 @@ const User = {
 
         let settingTag = UiSelector().desc('更多').clickable(true).isVisibleToUser(true).findOne() || UiSelector().text('更多').clickable(true).isVisibleToUser(true).findOne();
         if (!settingTag) {
-            Log.log('找不到setting按钮');
+            console.log('找不到setting按钮');
             return false;
         }
 
         settingTag.click();
-        Log.log("私信");
+        console.log("私信");
         Common.sleep(700 + 500 * Math.random());
 
         let sendTag = UiSelector().text('发私信').isVisibleToUser(true).findOne();
@@ -73,7 +73,7 @@ const User = {
 
             let toolTag = UiSelector().text('经营工具').clickable(false).isVisibleToUser(true).findOne();
             if (!toolTag) {
-                Log.log('找不到发私信toolTag');//可能是企业号，输入框被隐藏了
+                console.log('找不到发私信toolTag');//可能是企业号，输入框被隐藏了
                 this.backHome();
                 return false;
             }
@@ -96,8 +96,8 @@ const User = {
             if (index != undefined) {
                 count = index;
             }
-            Log.log('点击第几个：', count, previewTag[count]);
-            Gesture.click(previewTag[count].bounds().left - 200 * Math.random(), previewTag[count].bounds().top + 50 * Math.random());
+            console.log('点击第几个：', count, previewTag[count]);
+            click(previewTag[count].bounds().left - 200 * Math.random(), previewTag[count].bounds().top + 50 * Math.random());
             Common.sleep(2000 + 2000 * Math.random());
 
             let sendsTag = UiSelector().desc('发送').clickable(true).isVisibleToUser(true).findOne()
@@ -111,7 +111,7 @@ const User = {
             this.backHome();
             return true;
         } catch (e) {
-            Log.log(e);
+            console.log(e);
             this.backHome();
         }
 
@@ -146,14 +146,14 @@ const User = {
             }
 
             Common.sleep(500 + 500 * Math.random());
-            Log.log("私信发送完成");
+            console.log("私信发送完成");
             statistics.privateMsg();
             if (!noBackHome) {
                 this.backHome();
             }
             return true;
         } catch (e) {
-            Log.log(e);
+            console.log(e);
             if (!noBackHome) {
                 this.backHome();
             }
@@ -194,7 +194,7 @@ const User = {
 
         let settingTag = UiSelector().desc('更多').clickable(true).isVisibleToUser(true).findOne() || UiSelector().text('更多').clickable(true).isVisibleToUser(true).findOne();
         if (!settingTag) {
-            Log.log('找不到setting按钮');
+            console.log('找不到setting按钮');
             return null;
         }
 
@@ -256,7 +256,7 @@ const User = {
      */
     getIntroduce() {
         let introduceTag = UiSelector().className('android.widget.TextView').isVisibleToUser(true).filter(v => {
-            return v.bounds().left < Device.width() / 4 && v.bounds().width() > Device.width() * 0.7;
+            return v.bounds().left < device.width / 4 && v.bounds().width() > device.width * 0.7;
         }).findOne();
         return introduceTag.text();
     },
@@ -357,7 +357,7 @@ const User = {
      * @returns {boolean}
      */
     isPrivate() {
-        Log.log("是否是私密账号、注销账号、封禁账号？");
+        console.log("是否是私密账号、注销账号、封禁账号？");
         if (UiSelector().text('私密账号').isVisibleToUser(true).findOnce()) {
             return true;
         }
@@ -365,7 +365,7 @@ const User = {
         if (this.isBlackUser()) {
             return true;
         }
-        Log.log("不是私密账号、注销账号、封禁账号");
+        console.log("不是私密账号、注销账号、封禁账号");
         return false;
     },
 
@@ -401,7 +401,7 @@ const User = {
         }).text('回关').findOne();
 
         if (this.isFocus()) {
-            Log.log('已关注');
+            console.log('已关注');
             return true;
         }
 
@@ -436,7 +436,7 @@ const User = {
         let cancelTag = UiSelector().className('android.widget.TextView').descContains('取消关注').clickable(true).findOne();
         if (!cancelTag) {
             this.backHome();
-            Log.log('该机型可能只需要1次即可取消');
+            console.log('该机型可能只需要1次即可取消');
             return true;
         }
 
@@ -500,18 +500,18 @@ const User = {
         while (true) {
             let containers = Common.id('root_layout').isVisibleToUser(true).find();
             if (containers.length === 0) {
-                Log.log('containers为0');
+                console.log('containers为0');
                 FloatDialogs.toast('找不到关注列表');
                 throw new Error('找不到关注列表');
             }
 
             for (let i in containers) {
-                Log.log("昵称：" + containers[i].desc());
+                console.log("昵称：" + containers[i].desc());
                 if (!containers[i] || this.contents.includes(containers[i].text())) {
                     continue;
                 }
 
-                Log.log(this.contents.length, this.contents.includes(containers[i].desc()));
+                console.log(this.contents.length, this.contents.includes(containers[i].desc()));
                 let nickname = containers[i].desc();
 
                 let hasFocusTag = containers[i].children().findOne(UiSelector().isVisibleToUser(true).descContains('关注')) || containers[i].children().findOne(UiSelector().isVisibleToUser(true).textContains('关注'));;
@@ -520,7 +520,7 @@ const User = {
                 }
 
                 let title = hasFocusTag.desc() || hasFocusTag.text();
-                Log.log(machine.get('task_dy_cancel_focus_mutual_switch', 'bool'), title);
+                console.log(machine.get('task_dy_cancel_focus_mutual_switch', 'bool'), title);
                 if (title.indexOf('已关注') != -1 || (machine.get('task_dy_cancel_focus_mutual_switch', 'bool') && title.indexOf('互相关注') != -1)) {
                     containers[i].click();
                     Common.sleep(2000 + 1000 * Math.random());
@@ -533,7 +533,7 @@ const User = {
                 Common.sleep(500);
             }
 
-            Log.log('滑动');
+            console.log('滑动');
             if (!Common.swipeFocusListOp()) {
                 return true;
             }
@@ -573,23 +573,23 @@ const User = {
         let arr = [];
         while (true) {
             let containers = Common.id('root_layout').isVisibleToUser(true).find();
-            Log.log("containers长度：" + containers.length);
+            console.log("containers长度：" + containers.length);
             if (containers.length === 0) {
-                Log.log('containers为0');
+                console.log('containers为0');
                 FloatDialogs.toast('找不到粉丝列表');
                 throw new Error('找不到粉丝列表');
             }
 
             for (let i in containers) {
-                Log.log("title", containers[i].desc());
+                console.log("title", containers[i].desc());
                 if (containers[i].children().findOne(UiSelector().desc('进入他的主页'))) {
-                    Log.log('自己，不操作');
+                    console.log('自己，不操作');
                     continue;
                 }
 
                 let nickname = containers[i].desc();
                 if (machine.get('task_dy_toker_inc_main_' + account + '_' + nickname, 'bool')) {
-                    Log.log('重复');
+                    console.log('重复');
                     FloatDialogs.toast('重复');
                     continue;
                 }
@@ -600,7 +600,7 @@ const User = {
                 Common.sleep(3000 + 1000 * Math.random());
 
                 if (this.isPrivate()) {
-                    Log.log('私密账号');
+                    console.log('私密账号');
                     this.fansIncListOp(contents, account, nickname, machine);
                     Common.back();
                     Common.sleep(500 + 500 * Math.random());
@@ -617,13 +617,13 @@ const User = {
                 //查看粉丝和作品数是否合格
                 let worksCount = 0;
 
-                Log.log("获取作品数");
+                console.log("获取作品数");
                 try {
                     worksCount = this.getWorksCount() * 1;
                 } catch (e) {
-                    Log.log(e);
+                    console.log(e);
                 }
-                Log.log("debug", "作品数为：" + worksCount);
+                console.log("debug", "作品数为：" + worksCount);
 
                 if (worksCount == 0) {
                     Common.back();
@@ -634,7 +634,7 @@ const User = {
                 rateCurrent -= settingData.task_dy_fans_inc_head_zan_rate * 1;
                 if (Video.intoUserVideo()) {
                     Common.sleep(1000 * settingData.task_dy_fans_inc_user_video_wait * 1);//视频休眠
-                    Log.log("视频休眠：" + settingData.task_dy_fans_inc_user_video_wait);//视频休眠
+                    console.log("视频休眠：" + settingData.task_dy_fans_inc_user_video_wait);//视频休眠
                     if (rateCurrent <= settingData.task_dy_fans_inc_video_zan_rate * 1) {
                         !Video.isZan() && Video.clickZan();
                         Common.sleep(500 + 500 * Math.random());
@@ -674,7 +674,7 @@ const User = {
                 }
             }
 
-            Log.log('滑动');
+            console.log('滑动');
             if (!Common.swipeFansListOp()) {
                 return true;
             }
@@ -700,23 +700,23 @@ const User = {
 
         while (true) {
             let containers = Common.id('root_layout').isVisibleToUser(true).find();
-            Log.log("containers长度：" + containers.length);
+            console.log("containers长度：" + containers.length);
 
             if (containers.length === 0) {
-                Log.log('containers为0');
+                console.log('containers为0');
                 throw new Error('操作列表为0');
             }
 
             for (let i in containers) {
-                Log.log("title", containers[i].desc());
+                console.log("title", containers[i].desc());
                 if (containers[i].children().findOne(UiSelector().desc('进入他的主页'))) {
-                    Log.log('自己，不操作');
+                    console.log('自己，不操作');
                     continue;
                 }
 
                 let nickname = containers[i].desc();
                 if (machine.get('task_dy_toker_focus_' + account + '_' + nickname, 'bool')) {
-                    Log.log('重复');
+                    console.log('重复');
                     continue;
                 }
 
@@ -726,7 +726,7 @@ const User = {
                 Common.sleep(3000 + 2000 * Math.random());
 
                 if (this.isPrivate()) {
-                    Log.log('私密账号');
+                    console.log('私密账号');
                     machine.set('task_dy_toker_focus_' + account + '_' + nickname, true);
                     Common.back();
                     Common.sleep(1000);
@@ -736,7 +736,7 @@ const User = {
                 //查看粉丝和作品数是否合格
                 let worksCount = this.getWorksCount() * 1;
                 if (worksCount < settingData.worksMinCount * 1 || worksCount > settingData.worksMaxCount * 1) {
-                    Log.log('作品数不符合', worksCount, settingData.worksMinCount, settingData.worksMaxCount);
+                    console.log('作品数不符合', worksCount, settingData.worksMinCount, settingData.worksMaxCount);
                     machine.set('task_dy_toker_focus_' + account + '_' + nickname, true);
                     Common.back();
                     Common.sleep(1000);
@@ -749,12 +749,12 @@ const User = {
                 try {
                     fansCount = this.getFansCount() * 1;
                 } catch (e) {
-                    Log.log(e);
+                    console.log(e);
                     continue;
                 }
 
                 if (fansCount < settingData.fansMinCount * 1 || fansCount > settingData.fansMaxCount * 1) {
-                    Log.log('粉丝数不符合', fansCount, settingData.fansMinCount, settingData.fansMaxCount);
+                    console.log('粉丝数不符合', fansCount, settingData.fansMinCount, settingData.fansMaxCount);
                     machine.set('task_dy_toker_focus_' + account + '_' + nickname, true);
                     Common.back();
                     Common.sleep(1000);
@@ -797,19 +797,19 @@ const User = {
                 Common.back(1, 1500);
                 contents.push(nickname);
                 if (UiSelector().descContains('更多').clickable(true).filter((v) => {
-                    return v && v.bounds().top < Device.height() / 5 && v.bounds().left > Device.width() / 3;
+                    return v && v.bounds().top < device.height / 5 && v.bounds().left > device.width / 3;
                 }).isVisibleToUser(true).findOnce()) {
-                    Log.log('识别到更多，返回');
+                    console.log('识别到更多，返回');
                     Common.back(1, 800);//偶尔会出现没有返回回来的情况，这里加一个判断
                 }
                 Common.sleep(500 + 500 * Math.random());
             }
 
-            Log.log('滑动');
+            console.log('滑动');
             let res = type === 1 ? Common.swipeFansListOp() : Common.swipeFocusListOp();
             Common.sleep(1500);
             if (!res) {
-                Log.log('滑动到底了');
+                console.log('滑动到底了');
                 return true;
             }
         }
@@ -840,7 +840,7 @@ const User = {
             return v.children().findOne(UiSelector().text(keyword).isVisibleToUser(true));
         }).isVisibleToUser(true).findOne();
 
-        Log.log('nickTag', keyword, nickTag);
+        console.log('nickTag', keyword, nickTag);
         if (!nickTag) {
             return false;
         }
@@ -867,11 +867,11 @@ const User = {
         while (true) {
             let containers = Common.id('root_layout').isVisibleToUser(true).find();
             if (containers.length === 0) {
-                Log.log('containers为0');
+                console.log('containers为0');
             }
 
             for (let i in containers) {
-                Log.log(contents.length, contents.includes(containers[i].desc()));
+                console.log(contents.length, contents.includes(containers[i].desc()));
                 let nickname = containers[i].desc();
                 if (nicknames.includes(nickname)) {
                     continue;
@@ -884,7 +884,7 @@ const User = {
                 Common.back(1, 500, 500);
             }
 
-            Log.log('滑动');
+            console.log('滑动');
             if (!Common.swipeFansListOp()) {
                 return true;
             }
@@ -898,7 +898,7 @@ const User = {
      */
     intoLive() {
         let header = UiSelector().descContains('用户头像').descContains('直播中').isVisibleToUser(true).findOne();
-        Log.log(header);
+        console.log(header);
         return header.click();
     },
 }

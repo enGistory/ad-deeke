@@ -8,13 +8,13 @@ let User = {
             UiSelector().textContains('注销').isVisibleToUser(true).findOnce() ||
             UiSelector().textContains('封禁').isVisibleToUser(true).findOnce()
         ) {
-            Log.log('私密账号');
+            console.log('私密账号');
             return false;
         }
 
         let sendTag = Common.id('mld').descContains('私信').isVisibleToUser(true).findOnce();
         if (!sendTag) {
-            Log.log('找不到发私信按钮');
+            console.log('找不到发私信按钮');
             return false;
         }
 
@@ -23,7 +23,7 @@ let User = {
 
         let textTag = Common.id('bkk').isVisibleToUser(true).findOnce();
         if (!textTag) {
-            Log.log('找不到发私信输入框');//可能是企业号，输入框被隐藏了
+            console.log('找不到发私信输入框');//可能是企业号，输入框被隐藏了
             Common.back();
             return false;
         }
@@ -45,15 +45,15 @@ let User = {
         Common.sleep(2000 + 1000 * Math.random());
         let sendTextTag = Common.id('bql').isVisibleToUser(true).findOnce();
         if (!sendTextTag) {
-            Log.log('发送消息失败');
+            console.log('发送消息失败');
             return false;
         }
 
         Common.click(sendTextTag, 0.2);
         Common.sleep(1000 + 1000 * Math.random());
-        Log.log("私信发送完成");
+        console.log("私信发送完成");
         statistics.privateMsg();
-        Log.log("成功：返回2次");
+        console.log("成功：返回2次");
         Common.back(2);
         return true;
     },
@@ -107,7 +107,7 @@ let User = {
 
     //是否是私密账号
     isPrivate() {
-        Log.log("是否是私密账号？");
+        console.log("是否是私密账号？");
         if (UiSelector().textContains('私密').findOnce() ? true : false) {
             return true;
         }
@@ -122,7 +122,7 @@ let User = {
             return true;
         }
 
-        Log.log("不是私密账号");
+        console.log("不是私密账号");
         return false;
     },
 
@@ -170,20 +170,20 @@ let User = {
         let videoTag = UiSelector().desc('视频').className('androidx.appcompat.app.a').isVisibleToUser(true).findOne();
         if (videoTag) {
             if (!videoTag.isSelected()) {
-                Log.log('视频标签未选中');
+                console.log('视频标签未选中');
                 Common.click(videoTag, 0.2);
                 Common.sleep(3000 + 2000 * Math.random());
-                Log.log('点击了视频标签');
+                console.log('点击了视频标签');
             } else {
-                Log.log('视频标签已选中');
+                console.log('视频标签已选中');
             }
         } else {
-            Log.log('没有找到视频标签');
+            console.log('没有找到视频标签');
         }
 
         let intoVideoTag = Common.id('l9e').isVisibleToUser(true).findOne();
         if (!intoVideoTag) {
-            Log.log('没有找到视频标签');
+            console.log('没有找到视频标签');
             return false;
         }
 

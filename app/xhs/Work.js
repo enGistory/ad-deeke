@@ -70,14 +70,14 @@ let Work = {
 
     collect() {
         if (this.isCollect()) {
-            Log.log('已经点过赞了');
+            console.log('已经点过赞了');
             return;
         }
 
         let collectTag = this.getCollectTag();
         if (collectTag) {
             Common.click(collectTag);
-            Log.log('点赞成功');
+            console.log('点赞成功');
         }
     },
 
@@ -107,7 +107,7 @@ let Work = {
         let inputTag = UiSelector().textContains('说点什么').className('android.widget.TextView').findOne() || UiSelector().className('android.widget.TextView').desc('评论框').findOne();
 
         if (!inputTag) {
-            Log.log('没有找到输入框');
+            console.log('没有找到输入框');
             return false;
         }
 
@@ -118,7 +118,7 @@ let Work = {
             return v.isFocused();
         }).isVisibleToUser(true).findOne();
         if (!iptTag) {
-            Log.log('输入框没有');
+            console.log('输入框没有');
             return false;
         }
 
@@ -131,14 +131,14 @@ let Work = {
 
         sendTag.click();
         statistics.comment();
-        Log.log('发送了');
+        console.log('发送了');
         Common.sleep(500 + 500 * Math.random());
     },
 
     commentListSwipe() {
         let tag = UiSelector().scrollable(true).isVisibleToUser(true).findOne();
         if (!tag) {
-            Log.log('赞评论列表滑动失败');
+            console.log('赞评论列表滑动失败');
         }
         return tag.scrollForward();
     },
@@ -182,16 +182,16 @@ let Work = {
                 index = _childs[2].text().lastIndexOf(' ');//02-17  回复
             }
             if (index == -1) {
-                Log.log('过滤了', _childs[2].text());
+                console.log('过滤了', _childs[2].text());
                 continue;
             }
 
             if (_childs[1].text() == '作者') {
-                Log.log('作者过滤了', _childs[2].text());
+                console.log('作者过滤了', _childs[2].text());
                 continue;
             }
             let arr = _childs[2].text().split(' ');
-            Log.log('评论内容', _childs[2].text(), index, arr);
+            console.log('评论内容', _childs[2].text(), index, arr);
             childs.push({
                 content: _childs[1].text(),
                 ip: arr[arr.length - 2] || '-',
@@ -250,7 +250,7 @@ let Work = {
             }
 
             if (!this.commentListSwipe() || count <= 0 || this.intoBottom()) {
-                Log.log('到底了', count);
+                console.log('到底了', count);
                 break;
             }
 
@@ -259,7 +259,7 @@ let Work = {
 
         if (type == 1) {
             Common.back();//视频需要关闭评论窗口
-            Log.log('视频，关闭窗口');
+            console.log('视频，关闭窗口');
             Common.sleep(2000 + 1000 * Math.random());
         }
         return count;
@@ -279,7 +279,7 @@ let Work = {
         if (type == 0) {
             let tag = UiSelector().className('android.widget.TextView').text('已关注').isVisibleToUser(true).findOne() || UiSelector().className('android.widget.TextView').text('互相关注').isVisibleToUser(true).findOne();
             if (tag) {
-                Log.log('已关注');
+                console.log('已关注');
                 return true;
             }
             tag = UiSelector().className('android.widget.TextView').text('关注').isVisibleToUser(true).findOne();
@@ -293,7 +293,7 @@ let Work = {
 
         let tag = UiSelector().textContains('关注').className('android.widget.Button').isVisibleToUser(true).findOne();
         if (tag && tag.isSelected()) {
-            Log.log('已关注');
+            console.log('已关注');
             return true;
         }
 
@@ -308,7 +308,7 @@ let Work = {
 
     getContent() {
         let type = this.getType();
-        Log.log('type', type);
+        console.log('type', type);
         if (type == 1) {
             let tag = Common.id("noteContentLayout").isVisibleToUser(true).findOne();
             if (tag) {

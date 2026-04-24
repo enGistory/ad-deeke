@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyIndex = require('app/dy/Index.js');
 let DyVideo = require('app/dy/Video.js');
@@ -28,7 +29,7 @@ let task = {
         while (true) {
             //查看是不是直播中
             let isZan = DyVideo.isZan();
-            Log.log('isZan', isZan);
+            console.log('isZan', isZan);
             if (isZan) {
                 DyVideo.clickZan();
             }
@@ -60,7 +61,7 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

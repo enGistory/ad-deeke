@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -49,7 +50,7 @@ let task = {
         while (true) {
             try {
                 if (DyVideo.isLiving()) {
-                    Log.log('直播');
+                    console.log('直播');
                     tCommon.sleep(2000 + Math.random() * 2000);
                     DyVideo.next();
                     tCommon.sleep(2000);
@@ -60,7 +61,7 @@ let task = {
                 let nickname = DyVideo.getNickname();
 
                 if (machine.get('task_dy_search_vertical_' + nickname + "_" + title, 'bool')) {
-                    Log.log('重复视频');
+                    console.log('重复视频');
                     tCommon.sleep(2000 + Math.random() * 2000);
                     DyVideo.next();
                     tCommon.sleep(2000);
@@ -85,20 +86,20 @@ let task = {
 
                 //刷视频
                 let sleepSec = (10 + 10 * Math.random());
-                Log.log('休眠' + sleepSec + 's');
+                console.log('休眠' + sleepSec + 's');
                 tCommon.sleep(sleepSec * 1000);//最后减去视频加载时间  和查询元素的时间
 
                 //看看是不是广告，是的话，不操作作者
                 if (DyVideo.viewDetail()) {
                     DyVideo.next();
                 } else {
-                    Log.log('不是广告，准备进入主页');
+                    console.log('不是广告，准备进入主页');
                 }
 
                 let commentCount = DyVideo.getCommentCount();
 
                 if (Math.random() * 100 <= task.commentRate) {
-                    Log.log('评论')
+                    console.log('评论')
                     let videoTitle = DyVideo.getContent();
                     DyVideo.openComment(!!commentCount);
                     tCommon.sleep(500 + 500 * Math.random());
@@ -110,7 +111,7 @@ let task = {
                 }
 
                 if (Math.random() * 100 <= task.zanRate) {
-                    Log.log('点赞');
+                    console.log('点赞');
                     DyVideo.clickZan();
                     tCommon.sleep(1000 + 1000 * Math.random());
                 }
@@ -118,11 +119,11 @@ let task = {
                 if (Math.random() * 100 <= task.focusRate) {
                     DyVideo.intoUserPage();
                     tCommon.sleep(3000 + 1000 * Math.random());
-                    Log.log('关注开始');
+                    console.log('关注开始');
                     DyUser.focus();
                     tCommon.sleep(1000 + 1000 * Math.random());
                     tCommon.back();
-                    Log.log('关注完成');
+                    console.log('关注完成');
                 }
 
                 machine.set('task_dy_search_vertical_' + nickname + "_" + title, true);
@@ -131,15 +132,15 @@ let task = {
                 tCommon.sleep(2000);
                 noNicknameCount = 0;
             } catch (e) {
-                Log.log(e);
+                console.log(e);
                 if (noNicknameCount++ >= 3) {
                     if (noNicknameCount > 6) {
-                        Log.log('多次退出未解决问题');
+                        console.log('多次退出未解决问题');
                         break;
                     }
 
                     if (!UiSelector().className('android.widget.TextView').text('搜索').findOne()) {
-                        Log.log('评论窗口');//否则可能就是广告窗口，直接滑动来调整异常
+                        console.log('评论窗口');//否则可能就是广告窗口，直接滑动来调整异常
                         tCommon.back();
                         tCommon.sleep(500);
                     }
@@ -188,7 +189,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common.js');
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -52,11 +53,11 @@ let task = {
         tCommon.sleep(2000 + 2000 * Math.random());
 
         let currentNickname = DyUser.getNickname();
-        Log.log('操作抖音昵称：', currentNickname);
+        console.log('操作抖音昵称：', currentNickname);
 
         //进入喜欢视频列表
         if (!DyIndex.intoLikeVideo()) {
-            Log.log('没有喜欢的视频，无法操作');
+            console.log('没有喜欢的视频，无法操作');
             return -1;
         }
 
@@ -80,7 +81,7 @@ let task = {
                     if (!DyVideo.next()) {
                         return true;
                     }
-                    Log.log('滑动视频');
+                    console.log('滑动视频');
                     tCommon.sleep(1000 * (Math.random() * 1 + 3));
                 }
 
@@ -103,14 +104,14 @@ let task = {
                     DyVideo.openComment(count);
                     //点赞评论区
                     try {
-                        Log.log('评论数：', count);
+                        console.log('评论数：', count);
                         System.setAccessibilityMode('!fast');//非快速模式
                         DyComment.zanComment(count, 30);//高于30的不点赞
                         System.setAccessibilityMode('fast');//快速模式
                         let msg = this.getMsg(0, videoTitle);
                         DyComment.commentMsg(msg.msg);
                     } catch (e) {
-                        Log.log(e)
+                        console.log(e)
                     }
 
                     tCommon.sleep(1500);
@@ -121,24 +122,24 @@ let task = {
                         DyVideo.intoUserPage();
                         tCommon.sleep(1000 * (Math.random() * 2));
                         tCommon.back();//防止头像找不到异常
-                        Log.log("用户页面返回");
+                        console.log("用户页面返回");
                     } catch (e) {
-                        Log.log('进入用户主页出错');
+                        console.log('进入用户主页出错');
                     }
 
                     try {
                         if (!DyVideo.getAtNickname()) {
-                            Log.log('用户页面返回')
+                            console.log('用户页面返回')
                             tCommon.back();//防止头像找不到异常
                         }
                     } catch (e) {
-                        Log.log('找不到标题内容')
+                        console.log('找不到标题内容')
                     }
 
                     tCommon.sleep(1000);
                 }
             } catch (e) {
-                Log.log('异常', e);
+                console.log('异常', e);
                 errorCount++;
                 if (errorCount > 3) {
                     return true;
@@ -189,7 +190,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

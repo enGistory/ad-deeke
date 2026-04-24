@@ -17,8 +17,8 @@ const Common = {
     },
 
     sleep(time) {
-        time > 200 ? Log.log("js休眠时间：" + time) : null;
-        System.sleep(time);
+        time > 200 ? console.log("js休眠时间：" + time) : null;
+        sleep(time);
     },
 
     packageName() {
@@ -42,13 +42,13 @@ const Common = {
         //卡在top的上下
         if (tag.bounds().top <= top && tag.bounds().top + tag.bounds().height() > top) {
             let topY = tag.bounds().top + tag.bounds().height() - top;
-            Gesture.click(tag.bounds().left + tag.bounds().width() * Math.random(), (tag.bounds().top + 1) + (topY - 1) * Math.random());
+            click(tag.bounds().left + tag.bounds().width() * Math.random(), (tag.bounds().top + 1) + (topY - 1) * Math.random());
             return true;
         }
 
         if (tag.bounds().top < bottom && tag.bounds().top + tag.bounds().height() >= bottom) {
             let topY = bottom - tag.bounds().top;
-            Gesture.click(tag.bounds().left + tag.bounds().width() * Math.random(), tag.bounds().top + (topY - 1) * Math.random());
+            click(tag.bounds().left + tag.bounds().width() * Math.random(), tag.bounds().top + (topY - 1) * Math.random());
             return true;
         }
         return false;
@@ -64,7 +64,7 @@ const Common = {
                 this.sleep(1000);
                 continue;
             }
-            Log.log("找到了homeTag");
+            console.log("找到了homeTag");
             break;
         }
         return true;
@@ -80,11 +80,11 @@ const Common = {
         let height = tag.bounds().height() * rate + Math.random() * (tag.bounds().height() * p);
 
         try {
-            Gesture.click(tag.bounds().left + Math.round(width), tag.bounds().top + Math.round(height));
+            click(tag.bounds().left + Math.round(width), tag.bounds().top + Math.round(height));
         } catch (e) {
             this.log(e);
             try {
-                Gesture.click(tag.bounds().left + Math.round(width), tag.bounds().top);
+                click(tag.bounds().left + Math.round(width), tag.bounds().top);
             } catch (e) {
                 this.log(e);
                 return false;
@@ -105,11 +105,11 @@ const Common = {
         let height = bounds.height() * rate + Math.random() * (bounds.height() * p);
 
         try {
-            Gesture.click(bounds.left + Math.round(width), bounds.top + Math.round(height));
+            click(bounds.left + Math.round(width), bounds.top + Math.round(height));
         } catch (e) {
             this.log(e);
             try {
-                Gesture.click(bounds.left + Math.round(width), bounds.top);
+                click(bounds.left + Math.round(width), bounds.top);
             } catch (e) {
                 this.log(e);
                 return false;
@@ -123,22 +123,22 @@ const Common = {
     openApp() {
         this.log('openApp', System.currentPackage(), cStorage.getPackage());
         if (cStorage.getPackage() && System.currentPackage() !== cStorage.getPackage() && cStorage.getPackage() !== 'top.deeke.script') {
-            App.launch(cStorage.getPackage());
+            launch(cStorage.getPackage());
             this.sleep(2000);
         }
 
-        App.launch('com.smile.gifmaker');//打开抖音
+        launch('com.smile.gifmaker');//打开抖音
         this.sleep(8000);
     },
 
     backApp() {
-        App.backApp();
+        back();
     },
 
 
     log() {
         //这里需要做日志记录处理
-        Log.log(arguments);
+        console.log(arguments);
     },
 
     back(i, time, randTime) {
@@ -146,7 +146,7 @@ const Common = {
             i = 1;
         }
         while (i--) {
-            Gesture.back();
+            back();
             if (!time) {
                 this.sleep(700 + Math.random() * 200);
                 continue;
@@ -174,19 +174,19 @@ const Common = {
             text[0] = text[0].replace('亿', '') * 100000000;
         }
 
-        Log.log('数字：', text[0]);
+        console.log('数字：', text[0]);
         return text[0] * 1;//可能存在多个逗号
     },
 
     swipe(type, sensitivity) {
-        let left = Math.random() * Device.width() * 0.8 + Device.width() * 0.2;
-        let bottom = Device.height() * 2 / 3 * sensitivity + Device.height() / 6 * Math.random();
-        let top = Device.height() / 12 + Device.height() / 12 * Math.random();
+        let left = Math.random() * device.width * 0.8 + device.width * 0.2;
+        let bottom = device.height * 2 / 3 * sensitivity + device.height / 6 * Math.random();
+        let top = device.height / 12 + device.height / 12 * Math.random();
         if (!type) {
-            Gesture.swipe(left, bottom, left, top, 200 + 100 * Math.random());//从下往上推，清除
+            swipe(left, bottom, left, top, 200 + 100 * Math.random());//从下往上推，清除
             return true;
         }
-        Gesture.swipe(left, top, left, bottom, 200 + 100 * Math.random());//从上往下滑
+        swipe(left, top, left, bottom, 200 + 100 * Math.random());//从上往下滑
     },
 
     swipeSearchUserOp() {
@@ -194,7 +194,7 @@ const Common = {
         if (this.swipeSearchUserOpTarge) {
             return this.swipeSearchUserOpTarge.scrollForward();
         } else {
-            Log.log('滑动失败');
+            console.log('滑动失败');
         }
         return false;
     },
@@ -218,7 +218,7 @@ const Common = {
         if (tag) {
             res = tag.scrollForward();
         } else {
-            Log.log('滑动列表');
+            console.log('滑动列表');
         }
         return res;
     },
@@ -244,7 +244,7 @@ const Common = {
                 k = 0;
             }
             let f = function (v) {
-                return v && v.bounds() && v.bounds().top > Device.height() / 5 && v.bounds().top + v.bounds().height() < Device.height() * 0.8 && v.bounds().left > Device.width() / 10 && v.bounds().left + v.bounds().width() < Device.width() * 0.9;//只有在中间的位置才是弹窗
+                return v && v.bounds() && v.bounds().top > device.height / 5 && v.bounds().top + v.bounds().height() < device.height * 0.8 && v.bounds().left > device.width / 10 && v.bounds().left + v.bounds().width() < device.width * 0.9;//只有在中间的位置才是弹窗
             }
 
             try {
@@ -265,13 +265,13 @@ const Common = {
                 }
 
                 let ff = function (v) {
-                    return v && v.bounds() && v.bounds().top > Device.height() / 5 && v.bounds().top + v.bounds().height() < Device.height() * 0.8 && v.bounds().left > Device.width() / 2 && v.bounds().left + v.bounds().width() < Device.width() * 0.9;//只有在中间的位置才是弹窗
+                    return v && v.bounds() && v.bounds().top > device.height / 5 && v.bounds().top + v.bounds().height() < device.height * 0.8 && v.bounds().left > device.width / 2 && v.bounds().left + v.bounds().width() < device.width * 0.9;//只有在中间的位置才是弹窗
                 }
                 let b = UiSelector().clickable(true).filter(ff).desc('关闭').isVisibleToUser(true).findOnce();
                 //不是主页里面的“删除”关注其他用户
                 if (b) {
                     b.click();
-                    Log.log("关闭：b");
+                    console.log("关闭：b");
                 }
 
                 if (!a) {
@@ -280,12 +280,12 @@ const Common = {
 
                 if (a) {
                     a.click();
-                    Log.log(a);
-                    Log.log("可能的弹窗点击了");
+                    console.log(a);
+                    console.log("可能的弹窗点击了");
                 }
 
                 if (k % 50 == 0) {
-                    Log.log("对象清理");
+                    console.log("对象清理");
                 }
             } catch (e) {
                 this.log("close dialog 异常了");
@@ -320,7 +320,7 @@ const Common = {
 
     showToast(msg) {
         System.toast(msg);
-        Log.log(msg);
+        console.log(msg);
     },
 
     //关键词拆分

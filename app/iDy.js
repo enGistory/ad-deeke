@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let DyCommon = require('app/dy/Common.js');
 let DyVideo = require('app/dy/Video.js');
 let DyUser = require('app/dy/User.js');
@@ -104,7 +105,7 @@ let iDy = {
     videoRulesCheckTitle(rule, title) {
         if (rule.toker_view_video_keywords) {
             let containWord = DyCommon.containsWord(rule.toker_view_video_keywords, title);
-            Log.log(containWord);
+            console.log(containWord);
             if (containWord) {
                 return true;
             }
@@ -122,7 +123,7 @@ let iDy = {
     videoRulesCheck(rule, videoData) {
         if (rule.toker_view_video_keywords) {
             let containWord = DyCommon.containsWord(rule.toker_view_video_keywords, videoData.title);
-            Log.log(containWord);
+            console.log(containWord);
             if (!containWord) {
                 return false;
             }
@@ -155,7 +156,7 @@ let iDy = {
             try {
                 vContent = DyVideo.getContent();
             } catch (e) {
-                Log.log('获取标题失败', e);
+                console.log('获取标题失败', e);
             }
             DyCommon.log("标题：" + vContent);
             if (!vContent) {
@@ -241,7 +242,7 @@ let iDy = {
             DyCommon.log('准备评论');
             //随机评论视频
             let msg = this.getMsg(0, videoData.title);
-            Log.log('commentDeal', msg, videoData.commentCount);
+            console.log('commentDeal', msg, videoData.commentCount);
             if (msg) {
                 DyVideo.openComment(!!videoData.commentCount);
                 windowOpen = true;
@@ -250,7 +251,7 @@ let iDy = {
             }
         }
 
-        Log.log('评论数量：', videoData.commentCount, this.configData.toker_comment_area_zan_rate, this.configData.toker_comment_area_zan_rate < Math.random() * 100);
+        console.log('评论数量：', videoData.commentCount, this.configData.toker_comment_area_zan_rate, this.configData.toker_comment_area_zan_rate < Math.random() * 100);
 
         //如果一开始没有评论 这里直接返回到视频
         if (videoData.commentCount === 0 || this.configData.toker_comment_area_zan_rate < Math.random() * 100) {
@@ -265,7 +266,7 @@ let iDy = {
         }
 
         if (!windowOpen) {
-            Log.log('打开评论窗口-');
+            console.log('打开评论窗口-');
             DyVideo.openComment(!!videoData.commentCount);
         }
 
@@ -276,9 +277,9 @@ let iDy = {
 
         System.setAccessibilityMode('!fast');//非快速模式  否则拿不到点赞信息
         while (rps-- > 0) {
-            Log.log('获取评论列表-开始');
+            console.log('获取评论列表-开始');
             let comments = DyComment.getList();
-            Log.log('获取到了评论列表：' + comments.length);
+            console.log('获取到了评论列表：' + comments.length);
             if (comments.length === 0) {
                 break;
             }
@@ -289,25 +290,25 @@ let iDy = {
                     continue;
                 }
 
-                Log.log('是否作者？', comment.isAuthor, comment.nickname, videoData.nickname);
+                console.log('是否作者？', comment.isAuthor, comment.nickname, videoData.nickname);
                 if (comment.nickname === this.me.nickname || comment.isAuthor || videoData.nickname === comment.nickname) {
-                    Log.log('作者或者自己忽略');
+                    console.log('作者或者自己忽略');
                     continue;
                 }
 
                 contains.push(comment.nickname);
                 try {
-                    Log.log("点赞");
+                    console.log("点赞");
                     //判断IP
                     if (this.configData.toker_view_video_ip && !DyCommon.containsWord(this.configData.toker_view_video_ip, comment.ip)) {
-                        Log.log('IP不符合规范', comment.ip);
+                        console.log('IP不符合规范', comment.ip);
                         continue;
                     }
                     DyComment.clickZan(comment);//////////////////////操作
-                    Log.log("点赞2");
+                    console.log("点赞2");
                     opCount--;
                 } catch (e) {
-                    Log.log(e);
+                    console.log(e);
                     opCount--;
                 }
 
@@ -320,13 +321,13 @@ let iDy = {
                 break;
             }
 
-            Log.log('滑动评论');
+            console.log('滑动评论');
             DyComment.swipeTop();
             DyCommon.sleep(1000 + 1000 * Math.random());
         }
         System.setAccessibilityMode('fast');//快速模式
 
-        Log.log('返回了哦');
+        console.log('返回了哦');
         DyCommon.sleep(300);
         DyCommon.back();
         //漏洞修复  如果此时还在评论页面，则再一次返回
@@ -347,7 +348,7 @@ let iDy = {
         }
 
         this.configData = machine.getTokerData(type);
-        Log.log(this.configData);
+        console.log(this.configData);
         return this.runTask();//返回指定编码
     },
 
@@ -358,7 +359,7 @@ let iDy = {
     runTask() {
         //进入主页，获取个人的账号信息 然后进入视频界面
         DyCommon.log('进入了主页', 1000);
-        Log.log(JSON.stringify({
+        console.log(JSON.stringify({
             '账号：': this.me.douyin,
             '昵称：': this.me.nickname,
         }));
@@ -371,17 +372,17 @@ let iDy = {
         //开始刷视频
         while (true) {
             let code = this.taskCheck();
-            Log.log('获取的code：' + code);
+            console.log('获取的code：' + code);
             if (0 !== code) {
                 return code;
             }
 
-            Log.log('开始获取视频数据');
+            console.log('开始获取视频数据');
             let videoData = this.refreshVideo(this.configData, this.isCity);
-            Log.log('看看是不是广告');
+            console.log('看看是不是广告');
             //看看是不是广告，是的话，不操作作者  /** 广告没标题，自动过滤 */   部分广告也有标题
             if (DyVideo.viewDetail()) {
-                Log.log('广告');
+                console.log('广告');
                 continue;
             }
 
@@ -393,7 +394,7 @@ let iDy = {
 
             //现在决定是否对视频作者作者进行操作
             //查看频率是否允许操作作者
-            //Log.log('关注和点赞检查', this.focusFreCheck(this.taskConfig.focus_author_fre), this.privateMsgFreCheck(this.taskConfig.private_author_fre))
+            //console.log('关注和点赞检查', this.focusFreCheck(this.taskConfig.focus_author_fre), this.privateMsgFreCheck(this.taskConfig.private_author_fre))
             let private_rate = Math.random() * 100;
             let focus_rate = Math.random() * 100;
             if (this.configData.toker_private_msg_rate > private_rate || this.configData.toker_focus_rate > focus_rate) {
@@ -401,23 +402,23 @@ let iDy = {
                 DyVideo.intoLocalUserPage();
                 let userData;
                 try {
-                    Log.log("查看用户数据");
+                    console.log("查看用户数据");
                     userData = DyUser.getUserInfo();///////////操作  进入用户主页
-                    Log.log("查看用户数据-2", userData);
+                    console.log("查看用户数据-2", userData);
                 } catch (e) {
                     //看看是不是进入了广告
-                    Log.log('用户数据异常', e);
+                    console.log('用户数据异常', e);
                     DyCommon.sleep(1500);
                     if (UiSelector().text('反馈').desc('反馈').clickable(true).filter((v) => {
-                        return v && v.bounds() && v.bounds().top < Device.height() / 5 && v.bounds().left > Device.width() * 2 / 3;
+                        return v && v.bounds() && v.bounds().top < device.height / 5 && v.bounds().left > device.width * 2 / 3;
                     }).exists()) {
-                        Log.log('存在“反馈”字眼');
+                        console.log('存在“反馈”字眼');
                         DyCommon.back();
                         if (UiSelector().text('确定').filter((v) => {
-                            return v && v.bounds() && v.bounds().top < Device.height() / 5 && v.bounds().left > Device.width() * 2 / 3;
+                            return v && v.bounds() && v.bounds().top < device.height / 5 && v.bounds().left > device.width * 2 / 3;
                         }).exists()) {
                             let a = UiSelector().text('确定').filter((v) => {
-                                return v && v.bounds() && v.bounds().top < Device.height() / 5 && v.bounds().left > Device.width() * 2 / 3;
+                                return v && v.bounds() && v.bounds().top < device.height / 5 && v.bounds().left > device.width * 2 / 3;
                             }).findOne();
                             a && a.click();
                             DyCommon.sleep(1000 + 1000 * Math.random());
@@ -428,39 +429,39 @@ let iDy = {
 
 
                 if (userData) {
-                    Log.log('看到了用户数据了哦');
+                    console.log('看到了用户数据了哦');
                 } else {
                     DyCommon.back(2);//有时候返回一次没用
-                    Log.log('异常，返回回去');
+                    console.log('异常，返回回去');
                     DyCommon.sleep(1000);
                     continue;
                 }
 
                 //判断IP  ip 四川，成都， 四川
-                Log.log('ip', this.configData.toker_view_video_ip, userData.ip);
+                console.log('ip', this.configData.toker_view_video_ip, userData.ip);
                 if (this.configData.toker_view_video_ip && !DyCommon.containsWord(this.configData.toker_view_video_ip, userData.ip)) {
                     DyCommon.back();
                     DyCommon.sleep(1000);
-                    Log.log('IP不符合', userData.ip, this.configData.toker_view_video_ip);
+                    console.log('IP不符合', userData.ip, this.configData.toker_view_video_ip);
                     continue;
                 }
 
                 let isPrivateAccount = userData.isPrivate;
                 if (!isPrivateAccount && this.configData.toker_focus_rate > focus_rate) {
-                    Log.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
+                    console.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
                     if (this.configData.toker_run_sex && this.configData.toker_run_sex.includes(userData.gender) && this.configData.toker_run_min_age <= userData.age && this.configData.toker_run_max_age >= userData.age) {
-                        Log.log('关注了哦');
+                        console.log('关注了哦');
                         DyUser.focus();///////////////////////////////////操作  关注视频作者
                         DyCommon.sleep(500 + 500 * Math.random());
                     }
                 }
 
                 if (!this.douyinExist(userData.douyin)) {
-                    Log.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
+                    console.log('用户规则：', userData.gender, userData.age, this.configData.toker_run_min_age, this.configData.toker_run_max_age, this.configData.toker_run_sex);
                     if (this.configData.toker_run_sex && this.configData.toker_run_sex.includes(userData.gender) && this.configData.toker_run_min_age <= userData.age && this.configData.toker_run_max_age >= userData.age) {
                         if (!isPrivateAccount && this.configData.toker_private_msg_rate > private_rate) {
                             let msg = this.getMsg(1, userData.nickname);
-                            Log.log('要私信了哦');
+                            console.log('要私信了哦');
                             if (msg) {
                                 DyUser.privateMsg(msg.msg);///////////////////////////////////操作  私信视频作者
                                 this.douyinExistUpdate(userData.douyin);
@@ -470,15 +471,15 @@ let iDy = {
                 }
 
                 DyCommon.back();
-                Log.log('返回首页了哦');
+                console.log('返回首页了哦');
                 DyCommon.sleep(1000 + 500 * Math.random());
             }
 
             //看看是否可以操作评论区了
             DyCommon.sleep(500);
-            Log.log('开始处理评论区了');
+            console.log('开始处理评论区了');
             this.commentDeal(videoData);
-            Log.log('开始下个视频');
+            console.log('开始下个视频');
         }
     },
 }

@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/xhs/Common");
 let XhsIndex = require("app/xhs/Index");
 let XhsSearch = require("app/xhs/Search");
@@ -56,8 +57,8 @@ let task = {
         let douyin = input[this.index];
 
         kw = tCommon.splitKeyword(kw);
-        Log.log('账号：', input);
-        Log.log('关键词：', kw);
+        console.log('账号：', input);
+        console.log('关键词：', kw);
 
         if (this.index >= input.length) {
             this.index = 0;
@@ -73,7 +74,7 @@ let task = {
         //获取最新的前三视频
         let i = 3;
         while (i-- > 0) {
-            Log.log('进入一个视频', 3 - i);
+            console.log('进入一个视频', 3 - i);
             let r = XhsUser.intoVideoX(this.ignoreTitles, 3);
             if (r === -1) {
                 break;
@@ -81,7 +82,7 @@ let task = {
             //let title = XhsWork.getContent();
             let commentCount = XhsWork.getCommentCount();
             if (commentCount === 0) {
-                Log.log('评论为0 ，下一个视频', i);
+                console.log('评论为0 ，下一个视频', i);
                 tCommon.back();
                 tCommon.sleep(2000 + 2000 * Math.random());
                 continue;
@@ -91,7 +92,7 @@ let task = {
             statistics.viewTargetVideo();
             let isVideo = XhsWork.isVideo();
             XhsWork.openComment();
-            Log.log('打开或者滑动到评论区域');
+            console.log('打开或者滑动到评论区域');
 
             tCommon.sleep(3000 + 1000 * Math.random());
             let maxSwipe = commentCount;//最多滑动次数
@@ -101,17 +102,17 @@ let task = {
                 for (let k in comments) {
                     let nickname = comments[k].nicknameTag.text();
                     if (comments[k]['content'] == "" || !this.includesKw(comments[k]['content'], kw) || this.nicknames.includes(nickname)) {
-                        Log.log('数据：', comments[k]['content'], !this.includesKw(comments[k]['content'], kw), this.nicknames.includes(nickname));
+                        console.log('数据：', comments[k]['content'], !this.includesKw(comments[k]['content'], kw), this.nicknames.includes(nickname));
                         continue;
                     }
 
                     if (machine.get('task_xhs_toker_comment_' + douyin + '_' + nickname, 'bool')) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
-                    Log.log('找到了关键词', comments[k]['content'], comments[k]['ip']);
+                    console.log('找到了关键词', comments[k]['content'], comments[k]['ip']);
                     if (this.ips && !tCommon.containsWord(this.ips, comments[k]['ip'])) {
-                        Log.log('不包含ip', comments[k]['ip']);
+                        console.log('不包含ip', comments[k]['ip']);
                         continue;
                     }
 
@@ -123,18 +124,18 @@ let task = {
                     if (XhsUser.isPrivate()) {
                         tCommon.back();
                         tCommon.sleep(1000 + 500 * Math.random());
-                        Log.log('私密账号');
+                        console.log('私密账号');
                         continue;
                     }
 
                     //开始操作评论
                     if (XhsUser.intoVideo()) {
-                        Log.log('有视频，直接操作视频引流');
+                        console.log('有视频，直接操作视频引流');
                         XhsWork.zan();
                         let msg = this.getMsg(0, XhsWork.getContent());
                         if (msg) {
                             XhsWork.msg(0, msg.msg);///////////////////////////////////操作  评论视频
-                            Log.log('评论了');
+                            console.log('评论了');
                             // if(XhsWork.isVideo()){
                             //     tCommon.back();
                             //     tCommon.sleep(1000 + 1000 * Math.random());
@@ -142,7 +143,7 @@ let task = {
                         }
                         tCommon.back();//从视频页面到用户页面
                     } else {
-                        Log.log('无视频，直接操作关注和私信引流');
+                        console.log('无视频，直接操作关注和私信引流');
                         XhsUser.focus();
                         let msg = this.getMsg(1, comments[k].nickname);
                         if (msg) {
@@ -160,14 +161,14 @@ let task = {
 
                 if (UiSelector().className('android.widget.TextView').textContains('- 到底了 -').isVisibleToUser(true).findOne()) {
                     tCommon.sleep(1000);
-                    Log.log('评论扫描完了，已到底');
+                    console.log('评论扫描完了，已到底');
                     break;
                 }
 
-                Log.log('下一页评论');
+                console.log('下一页评论');
                 if (!XhsWork.commentListSwipe()) {
                     tCommon.sleep(1000);
-                    Log.log('评论扫描完了，已到底-');
+                    console.log('评论扫描完了，已到底-');
                     break;
                 }
 
@@ -186,11 +187,11 @@ let task = {
         tCommon.backApp();
         if (this.index === input.length - 1) {
             System.toast('一轮完成，休息' + sleepSecond + '秒');
-            Log.log('一轮完成，休息' + sleepSecond + '秒');
+            console.log('一轮完成，休息' + sleepSecond + '秒');
             tCommon.sleep(sleepSecond * 1000);//休眠十分钟
         } else {
             System.toast('一个账号完成，休息3分钟');
-            Log.log('一个账号完成，休息3分钟');
+            console.log('一个账号完成，休息3分钟');
             tCommon.sleep(sleepSecond * 1000);//休眠十分钟
         }
         return true;//重启
@@ -198,7 +199,7 @@ let task = {
 }
 
 let input = machine.get('task_xhs_toker_comment_account');
-Log.log("input内容：" + machine.get('task_xhs_toker_comment_account', 'string'));
+console.log("input内容：" + machine.get('task_xhs_toker_comment_account', 'string'));
 if (!input) {
     System.toast('请输入账号');
     System.exit();
@@ -206,7 +207,7 @@ if (!input) {
 
 let kw = machine.get('task_xhs_toker_comment_kw');
 
-Log.log("keyword：" + machine.get('task_xhs_toker_comment_kw'));
+console.log("keyword：" + machine.get('task_xhs_toker_comment_kw'));
 if (!kw) {
     System.toast('请输入关键词');
     System.exit();
@@ -242,7 +243,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.backHome();
     }
 }

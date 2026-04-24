@@ -149,24 +149,24 @@ let Comment = {
     getList() {
         let contains = Common.id('dz_').isVisibleToUser(true).filter(v => {
             if (v && v.bounds()) {
-                Log.log('位置', v.bounds().top, v.bounds().height(), v.bounds().left, Device.height());
+                console.log('位置', v.bounds().top, v.bounds().height(), v.bounds().left, device.height);
             }
-            return v && v.bounds() && v.bounds().left <= 10 && v.bounds().top + v.bounds().height() < Device.height();//过滤评论回复内容
+            return v && v.bounds() && v.bounds().left <= 10 && v.bounds().top + v.bounds().height() < device.height;//过滤评论回复内容
         }).find();
-        Log.log("数量：", contains.length);
+        console.log("数量：", contains.length);
         this.commentCount = contains.length;
         let contents = [];
         let data = {};
 
         for (let i in contains) {
             //不需要二次回复的内容
-            Log.log("左边距", contains[i].bounds().left);
+            console.log("左边距", contains[i].bounds().left);
             // if (contains[i].bounds().left > 0) {
             //     continue;
             // }
 
             this.tag = contains[i];//主要给当前方法使用的，比如下面的this.getIp()方法等
-            Log.log("tag", this.tag);
+            console.log("tag", this.tag);
             try {
                 data = {
                     tag: contains[i],
@@ -180,12 +180,12 @@ let Comment = {
                     isChannel: this.isChannel(),//是不是视频号
                 }
             } catch (e) {
-                Log.log("部分内容不在屏幕内导致的问题" + e);
+                console.log("部分内容不在屏幕内导致的问题" + e);
                 continue;
             }
-            Log.log("Data", data);
+            console.log("Data", data);
             if (data.nickname === false) {
-                Log.log('评论区nickname无');
+                console.log('评论区nickname无');
                 continue;
             }
 
@@ -210,8 +210,8 @@ let Comment = {
 
     //data 是getList返回的参数
     intoUserPage(headTag) {
-        Log.log('headTag', headTag);
-        //Log.log('headTag-', headTag.parent().parent());
+        console.log('headTag', headTag);
+        //console.log('headTag-', headTag.parent().parent());
         Common.click(headTag, 0.24);
         statistics.viewUser();
         //headTag.parent().parent().click();
@@ -225,19 +225,19 @@ let Comment = {
             Common.click(iptTag, 0.2);
             Common.sleep(1500 + 500 * Math.random());
         } catch (e) {
-            Log.log(e);
+            console.log(e);
         }
 
         iptTag = Common.id('c6v').isVisibleToUser(true).findOne();
         //获取是否评论图片
-        Log.log("带图评论概率：" + storage.get("setting_comment_with_photo", "int"));
+        console.log("带图评论概率：" + storage.get("setting_comment_with_photo", "int"));
         if (storage.get("setting_comment_with_photo", "int") > Math.random() * 100) {
             this.commentImage();
             // Common.click(iptTag);
             Common.sleep(100);
         }
 
-        Log.log('msg', msg);
+        console.log('msg', msg);
 
         System.setClip(msg);
         Common.sleep(500 + Math.random() * 1000);
@@ -248,7 +248,7 @@ let Comment = {
         while (rp--) {
             try {
                 let submitTag = Common.id('uet').isVisibleToUser(true).findOne();
-                Log.log(submitTag);
+                console.log(submitTag);
                 if (!submitTag) {
                     continue;
                 }
@@ -256,7 +256,7 @@ let Comment = {
                 Common.sleep(3000 + 1000 * Math.random());
                 break;
             } catch (e) {
-                Log.log(e);
+                console.log(e);
             }
         }
 
@@ -268,22 +268,22 @@ let Comment = {
     //暂未变更
     commentImage() {
         let imgTag = Common.id('ueu').isVisibleToUser(true).findOne();
-        Log.log(imgTag);
+        console.log(imgTag);
 
         if (!imgTag) {
-            Log.log('异常，没有看到表情按钮');
+            console.log('异常，没有看到表情按钮');
             return;
         }
 
-        Log.log("表情呢", imgTag);
+        console.log("表情呢", imgTag);
         Common.click(imgTag, 0.2);
         Common.sleep(2000 + 500 * Math.random());
         let tag = Common.id('n0v').desc('自定义表情').isVisibleToUser(true).findOnce();
-        Log.log(tag);
+        console.log(tag);
         if (!tag) {
             Common.sleep(2000 + 500 * Math.random());
             tag = Common.id('n0v').desc('自定义表情').isVisibleToUser(true).findOnce();
-            Log.log("再次获取", tag);
+            console.log("再次获取", tag);
         }
         Common.click(tag, 0.2);
         Common.sleep(1000 + 500 * Math.random());

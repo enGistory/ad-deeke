@@ -12,13 +12,13 @@ let Search = {
 
         iptTag.setText(keyword);
         Common.sleep(2200 + 1000 * Math.random());
-        Log.log('输入了内容', keyword);
+        console.log('输入了内容', keyword);
 
         let searchTag = Common.id('mdx').textContains('搜索').findOne();
         if (!searchTag) {
             throw new Error('搜索页面未找到搜索按钮');
         }
-        Log.log(searchTag.text(), searchTag.text() == '搜索');
+        console.log(searchTag.text(), searchTag.text() == '搜索');
         Common.click(searchTag, 0.13);
         Common.sleep(5000 + 3000 * Math.random());
 
@@ -34,23 +34,23 @@ let Search = {
             }
 
             let x = 200 + 300 * Math.random();
-            Gesture.swipe(x, Device.height() * 0.9, x + 20, Device.height() * 0.3, 200);
+            swipe(x, device.height * 0.9, x + 20, device.height * 0.3, 200);
         }
     },
 
     intoSearchList(keyword) {
         this._search(keyword, true);
         let tag = UiSelector().className('android.view.View').filter(v => {
-            return v.getChildCount() >= 1 && !!v.text() && v.bounds().width() < Device.width() / 2 && !v.parent().text();
+            return v.getChildCount() >= 1 && !!v.text() && v.bounds().width() < device.width / 2 && !v.parent().text();
         }).isVisibleToUser(true).findOne();
 
         if (!tag) {
             throw new Error('搜索页面未找到搜索结果');
         }
-        Log.log('点击进入视频', tag);
+        console.log('点击进入视频', tag);
         tag.click();
         Common.sleep(5000 + 3000 * Math.random());
-        Log.log('进入了视频');
+        console.log('进入了视频');
     },
 
     intoUserVideoPage(keyword) {

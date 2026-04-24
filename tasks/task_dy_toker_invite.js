@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 const DyUser = require('app/dy/User.js');
 let storage = require("common/storage");
@@ -29,7 +30,7 @@ let task = {
 
     testTask(accounts, second) {
         //首先进入点赞页面
-        Log.log('账号：', accounts, second);
+        console.log('账号：', accounts, second);
         for (let i in accounts) {
             if (i < this.index) {
                 continue;
@@ -37,21 +38,21 @@ let task = {
 
             try {
                 //进入用户主页，私信，关注
-                Log.log('开始进入主页', 'snssdk1128://user/profile/' + accounts[i]);
+                console.log('开始进入主页', 'snssdk1128://user/profile/' + accounts[i]);
                 App.gotoIntent('snssdk1128://user/profile/' + accounts[i]);
                 tCommon.sleep(5000 + 3000 * Math.random());
-                Log.log('发送卡片');
+                console.log('发送卡片');
                 DyUser.privateMsgCard(1);
                 tCommon.back();
                 tCommon.sleep(500 + 1000 * Math.random());
             } catch (e) {
-                Log.log("报错捕获：", e);
+                console.log("报错捕获：", e);
                 tCommon.sleep(500 + 1000 * Math.random());
             }
 
             this.index++;
             let s = (second / 2 + second / 2 * Math.random());
-            Log.log('休眠' + s + '秒')
+            console.log('休眠' + s + '秒')
             tCommon.sleep(s * 1000);
         }
 
@@ -62,7 +63,7 @@ let task = {
 }
 
 let accounts = storage.get('task_dy_toker_invite_account');
-Log.log('accounts', accounts);
+console.log('accounts', accounts);
 if (!accounts) {
     FloatDialogs.toast('你取消了执行');
     System.exit();
@@ -82,11 +83,11 @@ try {
     }
     tCommon.sleep(3000);
 } catch (e) {
-    Log.log(e);
+    console.log(e);
     try {
         tCommon.showToast("遇到错误，即将自动重启");
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log('启停bug', e);
+        console.log('启停bug', e);
     }
 }

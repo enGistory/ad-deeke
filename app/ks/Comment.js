@@ -193,17 +193,17 @@ let Comment = {
      */
     getList() {
         let contains = Common.id('comment_frame').isVisibleToUser(true).filter(v => {
-            return v && v.bounds() && v.bounds().left <= 10 && v.bounds().top + v.bounds().height() < Device.height();//过滤评论回复内容
+            return v && v.bounds() && v.bounds().left <= 10 && v.bounds().top + v.bounds().height() < device.height;//过滤评论回复内容
         }).find();
-        Log.log("数量：", contains.length);
+        console.log("数量：", contains.length);
         let contents = [];
         let data = {};
 
         for (let i in contains) {
             //不需要二次回复的内容
-            Log.log("左边距", contains[i].bounds().left);
+            console.log("左边距", contains[i].bounds().left);
             this.tag = contains[i];//主要给当前方法使用的，比如下面的this.getIp()方法等
-            Log.log("tag", this.tag);
+            console.log("tag", this.tag);
             try {
                 data = {
                     tag: contains[i],
@@ -215,12 +215,12 @@ let Comment = {
                     ip: this.getIp(),
                 }
             } catch (e) {
-                Log.log("部分内容不在屏幕内导致的问题" + e);
+                console.log("部分内容不在屏幕内导致的问题" + e);
                 continue;
             }
-            Log.log("Data", data);
+            console.log("Data", data);
             if (data.nickname === false) {
-                Log.log('评论区nickname无');
+                console.log('评论区nickname无');
                 continue;
             }
 
@@ -260,7 +260,7 @@ let Comment = {
      */
     intoUserPage(data) {
         let headTag = this.getAvatarTag(data.tag);
-        Log.log('headTag', headTag);
+        console.log('headTag', headTag);
         let res = headTag.click();
         statistics.viewUser();
         Common.sleep(3000 + 1000 * Math.random());
@@ -274,7 +274,7 @@ let Comment = {
      */
     commentMsg(msg) {
         if (UiSelector().className('android.widget.TextView').descContains('仅作者的好友可评论').isVisibleToUser(true).findOne()) {
-            Log.log('仅作者的好友可评论');
+            console.log('仅作者的好友可评论');
             return;
         }
 
@@ -284,21 +284,21 @@ let Comment = {
             iptTag.parent().click();
             Common.sleep(1500 + 500 * Math.random());
         } catch (e) {
-            Log.log(e);
+            console.log(e);
         }
 
         iptTag = UiSelector().className('android.widget.EditText').filter(v => {
             return v.isEditable();
         }).isVisibleToUser(true).findOne()
         //获取是否评论图片
-        Log.log("带图评论概率：" + storage.get("setting_comment_with_photo", "int"));
+        console.log("带图评论概率：" + storage.get("setting_comment_with_photo", "int"));
         if (storage.get("setting_comment_with_photo", "int") > Math.random() * 100) {
             this.commentImage();
             // Common.click(iptTag);
             Common.sleep(100);
         }
 
-        Log.log('msg', msg);
+        console.log('msg', msg);
         iptTag.setText(msg);
         Common.sleep(500 + Math.random() * 1000);
         statistics.comment();
@@ -320,14 +320,14 @@ let Comment = {
         Common.sleep(1000 + 1000 * Math.random());
         let imgTagParent = Common.id('emotion_bottom_tab').isVisibleToUser(true).findOne();
         let imgTag = imgTagParent.children().getChildren(1);
-        Log.log(imgTag);
+        console.log(imgTag);
 
         if (!imgTag) {
-            Log.log('异常，没有看到表情按钮');
+            console.log('异常，没有看到表情按钮');
             return;
         }
 
-        Log.log("表情呢", imgTag);
+        console.log("表情呢", imgTag);
         Common.click(imgTag, 0.2);
         Common.sleep(2000 + 500 * Math.random());
 

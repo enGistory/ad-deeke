@@ -58,11 +58,11 @@ let storage = {
         }
 
         data = JSON.parse(data);
-        //Log.log(taskIndex, data);
+        //console.log(taskIndex, data);
         if (taskIndex) {
             for (let i in data) {
                 if (data[i].taskIndex === taskIndex) {
-                    //Log.log(data[i]);
+                    //console.log(data[i]);
                     return data[i];
                 }
             }
@@ -80,7 +80,7 @@ let storage = {
         if (type == undefined) {
             type = "string"
         }
-        Log.log("key:" + key + ":type:" + type);
+        console.log("key:" + key + ":type:" + type);
         if (type == "string") {
             return Storage.get(key);
         } else if (type == 'int') {

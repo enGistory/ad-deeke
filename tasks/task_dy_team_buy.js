@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyUser = require("app/dy/User");
 let DyVideo = require("app/dy/Video");
@@ -70,7 +71,7 @@ let task = {
         if (arr.length == 0) {
             arr = Images.findTextPosition(imageFile, "条评");
         }
-        Gesture.click(arr[0].left + 10 + 10 * Math.random(), arr[0].centerY());
+        click(arr[0].left + 10 + 10 * Math.random(), arr[0].centerY());
         tCommon.sleep(4000);
         return true;
     },
@@ -92,7 +93,7 @@ let task = {
         let opCount = machine.get('task_dy_team_buy_op_count') * 1;
         let waitSecond = machine.get('task_dy_team_buy_wait', 'int');
 
-        Log.log([
+        console.log([
             zanRate, privateRate, commentRate, opCount, waitSecond
         ]);
 
@@ -108,9 +109,9 @@ let task = {
                 let tags = parentTag.children().find(UiSelector().className('android.widget.FrameLayout').isVisibleToUser(true));
 
                 if (tags.length == 0) {
-                    Log.log('无内容');
+                    console.log('无内容');
                     System.exit();
-                    System.sleep(5000);
+                    sleep(5000);
                     return true;
                 }
 
@@ -122,7 +123,7 @@ let task = {
                     }
 
                     if (rpContainers.indexOf(textTag.desc()) != -1) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
 
@@ -131,9 +132,9 @@ let task = {
                         rpContainers.shift();
                     }
 
-                    Log.log('内容：', textTag.desc());
+                    console.log('内容：', textTag.desc());
 
-                    Log.log('进入用户中心', tags[i], tags[i].bounds().top, tags[i].bounds().height());
+                    console.log('进入用户中心', tags[i], tags[i].bounds().top, tags[i].bounds().height());
 
                     let x = tags[i].bounds().left + (textTag.bounds().left - tags[i].bounds().left) / 2;
                     let y = tags[i].bounds().top + (textTag.bounds().top - tags[i].bounds().top) / 2 * 0.6;
@@ -142,16 +143,16 @@ let task = {
                     tCommon.sleep(3000 + 1000 * Math.random());
                     let intoUser = UiSelector().textContains('评价数').descContains('评价数').isVisibleToUser(true).findOne() ? true : false;
                     if (!intoUser) {
-                        Log.log('没有进入到主页，可能是设置隐私了-1');
+                        console.log('没有进入到主页，可能是设置隐私了-1');
                         continue;
                     }
 
                     let commentDetailHead = UiSelector().className('com.lynx.tasm.ui.image.FlattenUIImage').clickable(false).filter(v => {
-                        return v && v.bounds() && v.bounds().left > Device.width() * 0.5 && v.bounds().height() == v.bounds().width();
+                        return v && v.bounds() && v.bounds().left > device.width * 0.5 && v.bounds().height() == v.bounds().width();
                     }).findOne();
 
                     if (!commentDetailHead) {
-                        Log.log('没有头像，返回');
+                        console.log('没有头像，返回');
                         tCommon.back();
                         tCommon.sleep(600);
                         continue;
@@ -160,7 +161,7 @@ let task = {
                     tCommon.click(commentDetailHead);
                     tCommon.sleep(3000 + 1000 * Math.random());
 
-                    Log.log('进入主页留痕了');
+                    console.log('进入主页留痕了');
                     let currentCommentRate = Math.random() * 100;
                     let currentPrivateRate = Math.random() * 100;
                     let currentZanRate = Math.random() * 100;
@@ -171,10 +172,10 @@ let task = {
                             tCommon.back(1);
                             tCommon.sleep(1000);
                             if (!this.backList()) {
-                                Log.log('没有回到列表页面');
+                                console.log('没有回到列表页面');
                                 break;
                             }
-                            Log.log('返回到列表');
+                            console.log('返回到列表');
                             continue;
                         }
                         if (rpContainers.indexOf(douyin) != -1) {
@@ -185,10 +186,10 @@ let task = {
                         if (!DyVideo.intoUserVideo()) {
                             tCommon.back(2);
                             tCommon.sleep(1000);
-                            Log.log('没有进入视频，返回2次')
+                            console.log('没有进入视频，返回2次')
                             continue;
                         }
-                        Log.log('进入视频');
+                        console.log('进入视频');
 
                         let opC = 0;
                         tCommon.sleep(5000 + 5000 * Math.random());
@@ -208,13 +209,13 @@ let task = {
                         }
 
                         if (opC) {
-                            Log.log('返回到用户界面');
+                            console.log('返回到用户界面');
                             tCommon.back(1);//返回到用户界面
                         }
 
                         if (privateRate >= currentPrivateRate) {
                             tCommon.sleep(1000);
-                            Log.log('滑动');
+                            console.log('滑动');
                             tCommon.swipe(1, 0.8);
                             tCommon.sleep(1000 + 500 * Math.random());
                             DyUser.privateMsg(this.getMsg(1, DyUser.getNickname()).msg);
@@ -222,35 +223,35 @@ let task = {
                         }
 
                         opCount -= opC;
-                        Log.log('opCount', opCount);
+                        console.log('opCount', opCount);
                         if (opCount <= 0) {
-                            Log.log('opCount', opCount);
+                            console.log('opCount', opCount);
                             return true;
                         }
 
                         tCommon.sleep(waitSecond * 1000);
-                        Log.log('操作完了，返回')
+                        console.log('操作完了，返回')
                         tCommon.back(2);//用户评论主页，再返回一次，才是列表页
                         tCommon.sleep(1000 + 1000 * Math.random());
                     }
 
                     //返回到列表页面
                     if (!this.backList()) {
-                        Log.log('没有回到列表页面');
+                        console.log('没有回到列表页面');
                         break;
                     } else {
-                        Log.log('回到列表页面');
+                        console.log('回到列表页面');
                     }
                 }
 
-                Log.log('下一页评论');
+                console.log('下一页评论');
                 let l = 300 * Math.random();
-                let rd = Device.height() * 0.1;
-                Log.log('滑动灵敏度：', machine.get('task_dy_team_buy_swipe', 'int') / 100);
-                Gesture.swipe(l + 200, Device.height() * machine.get('task_dy_team_buy_swipe', 'int') / 100 + rd, l + 200, Device.height() * (0.2 + 0.1 * Math.random()), 200);
+                let rd = device.height * 0.1;
+                console.log('滑动灵敏度：', machine.get('task_dy_team_buy_swipe', 'int') / 100);
+                swipe(l + 200, device.height * machine.get('task_dy_team_buy_swipe', 'int') / 100 + rd, l + 200, device.height * (0.2 + 0.1 * Math.random()), 200);
                 tCommon.sleep(1500 + 500 * Math.random());
             } catch (e) {
-                Log.log('报错了', e);
+                console.log('报错了', e);
                 if (!this.backList()) {
                     throw new Error('5次没有解决异常');
                 }
@@ -271,7 +272,7 @@ let task = {
             if (runTimes-- > 0) {
                 tCommon.back();
                 tCommon.sleep(500);
-                Log.log('尝试返回');
+                console.log('尝试返回');
                 continue;
             }
             break;
@@ -305,7 +306,7 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome(10);
     }

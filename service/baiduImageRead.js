@@ -11,7 +11,7 @@ let baiduImageRead = {
             access_token: this.getAccessToken(),
         });
         var re = res.body.json();
-        Log.log(re);
+        console.log(re);
         if (re['words_result'] && re['words_result'][0]) {
             return re['words_result'][0]['words'];
         }
@@ -24,7 +24,7 @@ let baiduImageRead = {
             access_token: this.getAccessToken(),
         });
         var re = res.body.json();
-        Log.log(re['words_result']);
+        console.log(re['words_result']);
         if (re['words_result'] && re['words_result'][0]) {
             return re['words_result'][0]['words'];
         }
@@ -34,7 +34,7 @@ let baiduImageRead = {
     getAccessToken: function () {
         let res = http.get(this.getAccessTokenUrl + '?grant_type=client_credentials&client_id=' + this.apiKey + '&client_secret=' + this.secretKey);
         var re = res.body.json();
-        // Log.log(re);
+        // console.log(re);
         return re['access_token'];
     }
 }

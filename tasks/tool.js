@@ -1,3 +1,4 @@
+require('common/adapter.js');
 //import { Common } from "app/dy/Common.js"
 
 

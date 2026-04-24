@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/wx/Common");
 let WxIndex = require("app/wx/Index");
 let WxSearch = require("app/wx/Search");
@@ -49,8 +50,8 @@ let task = {
         let douyin = input[this.index];
 
         kw = tCommon.splitKeyword(kw);
-        Log.log('账号：', input);
-        Log.log('关键词：', kw);
+        console.log('账号：', input);
+        console.log('关键词：', kw);
 
         if (this.index >= input.length) {
             this.index = 0;
@@ -70,11 +71,11 @@ let task = {
         //获取最新的前10视频
         let i = 10;
         while (i-- > 0) {
-            Log.log('进入一个视频', 3 - i);
+            console.log('进入一个视频', 3 - i);
             //let title = WxVideo.getContent();
             let commentCount = WxVideo.getCommentCount();
             if (commentCount === 0) {
-                Log.log('评论为0 ，下一个视频', i);
+                console.log('评论为0 ，下一个视频', i);
                 WxVideo.next();
                 continue;
             }
@@ -82,18 +83,18 @@ let task = {
             statistics.viewVideo();
             statistics.viewTargetVideo();
             WxVideo.openComment(true);
-            Log.log('打开或者滑动到评论区域');
+            console.log('打开或者滑动到评论区域');
 
             tCommon.sleep(2000 + 1000 * Math.random());
             let maxSwipe = commentCount;//最多滑动次数
             let sw = 0;
             while (maxSwipe-- > 0) {
                 let comments = WxComment.getList();//列表
-                Log.log('评论长度:' + WxComment.getCommentCount());
+                console.log('评论长度:' + WxComment.getCommentCount());
                 if (comments.length === 0) {
-                    Log.log('到底了，完成了');
+                    console.log('到底了，完成了');
                     if (sw++ >= 3) {
-                        Log.log('下一个视频');
+                        console.log('下一个视频');
                         break;
                     }
                 } else {
@@ -101,22 +102,22 @@ let task = {
                 }
 
                 for (let k in comments) {
-                    Log.log('k', k);
+                    console.log('k', k);
                     let nickname = comments[k].nickname;
                     if (comments[k]['content'] == "" || !this.includesKw(comments[k]['content'], kw) || this.nicknames.includes(nickname)) {
-                        Log.log('数据：', comments[k]['content'], !this.includesKw(comments[k]['content'], kw), this.nicknames.includes(nickname));
+                        console.log('数据：', comments[k]['content'], !this.includesKw(comments[k]['content'], kw), this.nicknames.includes(nickname));
                         continue;
                     }
 
                     if (machine.get('task_wx_search_inquiry_' + douyin + '_' + nickname, 'bool')) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
-                    Log.log('找到了关键词', comments[k]['content']);
+                    console.log('找到了关键词', comments[k]['content']);
 
                     WxComment.clickZan(comments[k]);
                     if (!comments[k].isChannel) {
-                        Log.log('不是视频号，没有主页，跳过');
+                        console.log('不是视频号，没有主页，跳过');
                         continue;
                     }
 
@@ -127,17 +128,17 @@ let task = {
                     if (WxUser.isPrivate()) {
                         tCommon.back();
                         tCommon.sleep(1000 + 1000 * Math.random());
-                        Log.log('私密账号');
+                        console.log('私密账号');
                         continue;
                     }
 
                     //开始操作评论
                     if (WxUser.intoVideo()) {
-                        Log.log('有视频，直接操作视频引流');
+                        console.log('有视频，直接操作视频引流');
                         try {
                             WxVideo.clickZan();
                         } catch (e) {
-                            Log.log('点赞异常', e);
+                            console.log('点赞异常', e);
                             tCommon.back();
                             continue;
                         }
@@ -150,18 +151,18 @@ let task = {
                                 WxComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
                                 tCommon.back();
                                 tCommon.sleep(1000 + 1000 * Math.random());
-                                Log.log('评论了');
+                                console.log('评论了');
                             } else {
                                 tCommon.back();
                                 tCommon.sleep(1000 + 1000 * Math.random());
-                                Log.log('不能评论');
+                                console.log('不能评论');
                             }
                         }
 
                         tCommon.back();//从视频页面到用户页面
                         tCommon.sleep(1000 + 1000 * Math.random());
                     } else {
-                        Log.log('无视频，直接操作关注和私信引流');
+                        console.log('无视频，直接操作关注和私信引流');
                         WxUser.focus();
                         let msg = this.getMsg(1, comments[k].nickname, null, WxUser.getGender());
                         if (msg) {
@@ -172,7 +173,7 @@ let task = {
                     tCommon.sleep(1000 + 1000 * Math.random());
                 }
 
-                Log.log('下一页评论');
+                console.log('下一页评论');
                 if (!WxComment.swipeTop()) {
                     break;
                 }
@@ -182,7 +183,7 @@ let task = {
             tCommon.back();
             tCommon.sleep(1000 + 500 * Math.random());
             WxVideo.next();
-            Log.log('下一个视频');
+            console.log('下一个视频');
             tCommon.sleep(4000 + Math.random() * 2000);
         }
 
@@ -190,11 +191,11 @@ let task = {
         tCommon.backApp();
         if (this.index === input.length - 1) {
             System.toast('一轮完成，休息' + sleepSecond + '秒');
-            Log.log('一轮完成，休息' + sleepSecond + '秒');
+            console.log('一轮完成，休息' + sleepSecond + '秒');
             tCommon.sleep(sleepSecond * 1000);//休眠十分钟
         } else {
             System.toast('一个账号完成，休息一段时间');
-            Log.log('一轮完成，休息' + sleepSecond + '秒');
+            console.log('一轮完成，休息' + sleepSecond + '秒');
             tCommon.sleep(sleepSecond * 1000);//休眠十分钟
         }
         return true;//重启
@@ -207,7 +208,7 @@ if (!Access.isMediaProjectionEnable()) {
 }
 
 let input = machine.get('task_wx_toker_comment_account');
-Log.log("input内容：" + machine.get('task_wx_toker_comment_account', 'string'));
+console.log("input内容：" + machine.get('task_wx_toker_comment_account', 'string'));
 if (!input) {
     System.toast('请输入昵称');
     System.exit();
@@ -215,7 +216,7 @@ if (!input) {
 
 let kw = machine.get('task_wx_toker_comment_kw');
 
-Log.log("keyword：" + machine.get('task_wx_toker_comment_kw'));
+console.log("keyword：" + machine.get('task_wx_toker_comment_kw'));
 if (!kw) {
     System.toast('请输入关键词');
     System.exit();
@@ -252,7 +253,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.backHome();
     }
 }

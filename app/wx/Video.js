@@ -3,15 +3,15 @@ let statistics = require('common/statistics.js');
 
 let Video = {
     next() {
-        let left = Device.width() * 0.2 + Device.width() * 0.7 * Math.random();
-        let bottom = Device.height() * (0.7 + 0.10 * Math.random());
+        let left = device.width * 0.2 + device.width * 0.7 * Math.random();
+        let bottom = device.height * (0.7 + 0.10 * Math.random());
         let left2 = left + Math.random() * 20;
         let r = 100 * Math.random();
-        let top = Device.height() * (0.3 - 0.10 * Math.random());
+        let top = device.height * (0.3 - 0.10 * Math.random());
         let duration = 100 + 30 * Math.random();
 
-        Log.log("滑动参数：" + left + ":" + bottom + ":" + left2 + ":" + top + ":" + duration);
-        Gesture.swipe(left, bottom, left2, top, duration);
+        console.log("滑动参数：" + left + ":" + bottom + ":" + left2 + ":" + top + ":" + duration);
+        swipe(left, bottom, left2, top, duration);
         Common.sleep(1000 + 1000 * Math.random());
     },
 
@@ -76,7 +76,7 @@ let Video = {
             tag = Common.id('c79').isVisibleToUser(true).findOnce();
         }
 
-        Log.log("评论标签：：：", index, tag);
+        console.log("评论标签：：：", index, tag);
         if (tag) {
             return tag;
         }
@@ -92,7 +92,7 @@ let Video = {
     //评论  type 为true表示有评论数，否则为无评论数
     openComment(type) {
         let comment = this.getCommentTag();
-        Log.log('comment', comment, comment.bounds());
+        console.log('comment', comment, comment.bounds());
         Common.click(comment, 0.2);
         if (type) {
             Common.sleep(2000 + 1500 * Math.random());
@@ -170,7 +170,7 @@ let Video = {
 
     getContentTag() {
         let tag = Common.id('o45').isVisibleToUser(true).findOne();
-        Log.log('视频标题内容', tag);
+        console.log('视频标题内容', tag);
         if (tag) {
             console.log("视频标题内容：", tag);
             return tag;
@@ -205,7 +205,7 @@ let Video = {
 
     intoUserPage() {
         let head = this.getNicknameTag();
-        Log.log(head);
+        console.log(head);
         Common.click(head, 0.35);
         Common.sleep(3000 + Math.random() * 2000);
         statistics.viewUser();//目标视频数量加1
@@ -297,12 +297,12 @@ let Video = {
             info.title = params['title'];
         }
 
-        Log.log('同城数据');
+        console.log('同城数据');
         if (isCity) {
-            Log.log('同城数据1');
+            console.log('同城数据1');
             info.distance = this.getDistance();
         }
-        Log.log('同城数据结束', info);
+        console.log('同城数据结束', info);
         return info;
     },
 

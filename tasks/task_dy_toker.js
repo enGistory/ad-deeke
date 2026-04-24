@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let dy = require('app/iDy');
 let machine = require("common/machine");
@@ -31,7 +32,7 @@ while (true) {
         let code = task.run();
         if (code === 101) {
             FloatDialogs.toast('不在任务时间，休息一会儿');
-            Log.log('不在任务时间，休眠一会儿');
+            console.log('不在任务时间，休眠一会儿');
             tCommon.backApp();
             let hours = machine.getTokerData(0).toker_run_hour;
             console.log(Array.isArray(hours), hours, (new Date()).getHours(), hours.includes("0"));
@@ -45,7 +46,7 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         System.setAccessibilityMode('fast');//快速模式
         tCommon.backHome();

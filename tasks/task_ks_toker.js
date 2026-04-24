@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/ks/Common");
 let ks = require('app/iKs');
 let machine = require("common/machine");
@@ -33,7 +34,7 @@ while (true) {
         if (code === 101) {
             // tCommon.closeApp();
             tCommon.showToast('不在任务时间，休息一会儿');
-            Log.log('不在任务时间，休眠一会儿');
+            console.log('不在任务时间，休眠一会儿');
             tCommon.backApp();
             //App.notifySuccess('通知', '即将返回到App');
             let hours = machine.getKsTokerData(0).toker_run_hour;
@@ -48,7 +49,7 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log("全局异常：" + e);
+        console.log("全局异常：" + e);
         let tag = UiSelector().className('android.widget.Button').text('点击重播').findOne();
         if (tag) {
             tCommon.click(tag);

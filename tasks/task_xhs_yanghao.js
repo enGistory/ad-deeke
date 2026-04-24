@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/xhs/Common");
 let DyIndex = require('app/xhs/Index.js');
 let DySearch = require('app/xhs/Search.js');
@@ -48,7 +49,7 @@ let task = {
             if (tags.length === 0) {
                 throw new Error('没有内容，报错');
             } else {
-                Log.log('长度是：' + tags.length);
+                console.log('长度是：' + tags.length);
             }
 
             for (let i in tags) {
@@ -60,34 +61,34 @@ let task = {
 
                     let md5 = Encrypt.md5(text);
                     if (machine.get('task_xhs_yanghao_' + md5, 'bool')) {
-                        Log.log('重复视频');
+                        console.log('重复视频');
                         continue;
                     }
 
-                    Log.log(tags[i].tag.bounds(), text);
+                    console.log(tags[i].tag.bounds(), text);
                     tags[i].tag.click();
                     tCommon.sleep(3500 + 1500 * Math.random());
 
                     let title = Work.getContent();
-                    Log.log('title', title);
+                    console.log('title', title);
                     if (!title) {
-                        Log.log('界面更新了，需要滑动');
+                        console.log('界面更新了，需要滑动');
                         tCommon.back();
                         tCommon.sleep(500);
                         break;//很可能是更新了
                     }
-                    Log.log('title:' + title);
+                    console.log('title:' + title);
                     statistics.viewVideo();
                     statistics.viewTargetVideo();
 
                     let sleepSec = (interval / 2 + interval / 2 * Math.random()) * 1000;
-                    Log.log('休眠' + sleepSec + 'ms');
+                    console.log('休眠' + sleepSec + 'ms');
                     tCommon.sleep(sleepSec);//最后减去视频加载时间  和查询元素的时间
 
                     if (this.count-- <= 0) {
                         return true;
                     }
-                    Log.log('剩余多少个：' + this.count);
+                    console.log('剩余多少个：' + this.count);
 
                     if (Math.random() * 100 <= task.commentRate) {
                         Work.msg(Work.getType(), this.getMsg(0, title).msg);
@@ -95,13 +96,13 @@ let task = {
                     }
 
                     if (Math.random() * 100 <= task.zanRate) {
-                        Log.log('点赞');
+                        console.log('点赞');
                         Work.zan();
                         tCommon.sleep(2000 + 1000 * Math.random());
                     }
 
                     if (Math.random() * 100 <= task.collectRate) {
-                        Log.log('收藏');
+                        console.log('收藏');
                         Work.collect();
                         tCommon.sleep(2000 + 1000 * Math.random());
                     }
@@ -120,11 +121,11 @@ let task = {
                         tCommon.back();
                         tCommon.sleep(1000);
                     }
-                    Log.log('错误：' + e);
+                    console.log('错误：' + e);
                 }
             }
 
-            Log.log('开始滑动');
+            console.log('开始滑动');
             tCommon.swipeWorkOp();
             tCommon.sleep(3000 + 2000 * Math.random());
         }
@@ -173,7 +174,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

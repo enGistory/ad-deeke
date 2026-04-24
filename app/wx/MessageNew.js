@@ -6,7 +6,7 @@ let MessageNew = {
     //0评论，1私信
     getMsg(type, msg) {
         //这里必须调用智能话术
-        Log.log(1 - type, msg);
+        console.log(1 - type, msg);
         //return {msg: msg};
         return baiduWenxin.getChatByMsg(1 - type, msg, 3);
     },
@@ -18,12 +18,12 @@ let MessageNew = {
             throw new Error('没有视频号');
         }
         Common.click(shipinhaoTag, 0.2);
-        Log.log('进入视频号');
+        console.log('进入视频号');
         Common.sleep(3000 + 3000 * Math.random());
         let closeTag = UiSelector().text('我知道了').clickable(true).isVisibleToUser(true).findOne();
         if (closeTag) {
             Common.click(closeTag, 0.2);
-            Log.log('关闭”知道了“');
+            console.log('关闭”知道了“');
             Common.sleep(1000 + 1000 * Math.random());
         }
 
@@ -33,7 +33,7 @@ let MessageNew = {
             throw new Error('找不到消息入口');
         }
         Common.click(accountTag, 0.2);
-        Log.log('进入账号中心');
+        console.log('进入账号中心');
         Common.sleep(2000 + 3000 * Math.random());
         return true;
     },
@@ -50,7 +50,7 @@ let MessageNew = {
         }
         let count = parseInt(tipCountTag.text());
         Common.click(tipCountTag);
-        Log.log('进入视频号消息');
+        console.log('进入视频号消息');
         Common.sleep(3000 + 3000 * Math.random());
 
         //真正的评论数量
@@ -62,20 +62,20 @@ let MessageNew = {
         if (commentTag && commentTag.text()) {
             count = parseInt(commentTag.text().replace('+', ''));
         }
-        Log.log('消息数量', count);
+        console.log('消息数量', count);
         if (count <= 0) {
-            Log.log('没有评论消息');
+            console.log('没有评论消息');
             return true;
         }
 
         if (!cTag.isSelected()) {
-            Log.log('进入消息tab');
+            console.log('进入消息tab');
             Common.click(cTag);
             Common.sleep(1000 + 1000 * Math.random());
         }
 
         let tags = Common.id(V.Account.interact[3]).isVisibleToUser(true).find();
-        Log.log('tags', tags);
+        console.log('tags', tags);
         let contains = [];
         while (true) {
             let dl = 0;
@@ -85,29 +85,29 @@ let MessageNew = {
                 }
                 let nicknameTag = Common.id(V.Account.interact[4]).isVisibleToUser(true).filter(filter).findOne();
                 let msgTag = Common.id(V.Account.interact[5]).isVisibleToUser(true).filter(filter).findOne();
-                Log.log(nicknameTag.text(), msgTag.text());
+                console.log(nicknameTag.text(), msgTag.text());
                 if (contains.includes(nicknameTag.text() + '@@@' + msgTag.text())) {
                     continue;//重复
                 }
                 contains.push(nicknameTag.text() + '@@@' + msgTag.text());
                 let backTag = Common.id(V.Account.interact[6]).isVisibleToUser(true).filter(filter).findOne();
                 if (!backTag) {
-                    Log.log('没有回复按钮');
+                    console.log('没有回复按钮');
                     continue;
                 }
-                Log.log(tags[i].bounds(), backTag.bounds());
+                console.log(tags[i].bounds(), backTag.bounds());
 
                 if (count-- <= 0) {
                     break;
                 }
                 dl++;
                 Common.click(backTag, 0.2);
-                Log.log('点击回复按钮');
+                console.log('点击回复按钮');
                 Common.sleep(1500 + 2000 * Math.random());
 
                 let inputTag = Common.id(V.Account.interact[7]).isVisibleToUser(true).findOne();
                 if (!inputTag) {
-                    Log.log('没有输入框');
+                    console.log('没有输入框');
                     continue;
                 }
                 Common.click(inputTag);
@@ -115,7 +115,7 @@ let MessageNew = {
 
                 inputTag = Common.id(V.Account.interact[7]).isVisibleToUser(true).findOne();
                 if (!inputTag) {
-                    Log.log('没有输入框2');
+                    console.log('没有输入框2');
                     continue;
                 }
                 inputTag.setText(this.getMsg(0, msgTag.text()));
@@ -123,7 +123,7 @@ let MessageNew = {
 
                 let sendTag = Common.id(V.Account.interact[8]).text(V.Account.interact[9]).isVisibleToUser(true).findOne();
                 if (!sendTag) {
-                    Log.log('没有发送回复按钮');
+                    console.log('没有发送回复按钮');
                     continue;
                 }
 
@@ -132,19 +132,19 @@ let MessageNew = {
             }
 
             if (count-- <= 0 || dl == 0) {
-                Log.log('评论执行完了');
+                console.log('评论执行完了');
                 break;
             }
 
             let scrollTag = UiSelector().scrollable(true).isVisibleToUser(true).findOne();
             if (scrollTag) {
                 scrollTag.scrollForward();
-                Log.log('滑动');
+                console.log('滑动');
                 Common.sleep(2000 + 2000 * Math.random());
             }
         }
         Common.back();
-        Log.log('返回到视频号消息、视频号私信主界面');
+        console.log('返回到视频号消息、视频号私信主界面');
     },
 
     privateDealMain() {
@@ -171,18 +171,18 @@ let MessageNew = {
                     }
 
                     if (nicknames.includes(nicknameTag.text())) {
-                        Log.log('重复');
+                        console.log('重复');
                         continue;
                     }
 
                     nicknames.push(nicknameTag.text());
                     Common.click(tipTag);
                     Common.sleep(2000 + 2000 * Math.random());
-                    Log.log('进入了对话页面');
+                    console.log('进入了对话页面');
 
                     dl++;
                     let latestMsgTags = Common.id(V.Account.privateDeal[8]).isVisibleToUser(true).filter(v => {
-                        return v.bounds().left < Device.width() - v.bounds().left - v.bounds().width();
+                        return v.bounds().left < device.width - v.bounds().left - v.bounds().width();
                     }).find();
                     let latestMsgTag = latestMsgTags[latestMsgTags.length - 1];
                     let msg = latestMsgTag.text();
@@ -224,29 +224,29 @@ let MessageNew = {
         }
         let dotCountTag = tag.parent().children().findOne(Common.id(V.Account.privateDeal[1]).isVisibleToUser(true)) || tag.parent().children().findOne(Common.id(V.Account.privateDealT[0]).isVisibleToUser(true));
         if (!dotCountTag) {
-            Log.log('没有进入私信消列表')
+            console.log('没有进入私信消列表')
             return true;
         }
-        Log.log('进入私信列表');
+        console.log('进入私信列表');
         Common.click(dotCountTag);
         Common.sleep(3000);
 
         let dazhaohuTag = Common.id(V.Account.privateDeal[2]).text(V.Account.privateDeal[3]).isVisibleToUser(true).findOne();
         if (dazhaohuTag) {
-            Log.log('进入打招呼');
+            console.log('进入打招呼');
             Common.click(dazhaohuTag);
-            Log.log('进入了打招呼用户列表页面');
+            console.log('进入了打招呼用户列表页面');
             Common.sleep(3000 + 2000 * Math.random());
             this.privateDealMain();
             Common.back();
             Common.sleep(2000 + 2000 * Math.random());
-            Log.log('打招呼进返回到私信');
+            console.log('打招呼进返回到私信');
         }
-        Log.log('进入私信');
+        console.log('进入私信');
         this.privateDealMain();
         Common.back();
         Common.sleep(3000);
-        Log.log('返回到私信和消息处理界面');
+        console.log('返回到私信和消息处理界面');
     },
 
     readMessage(config) {

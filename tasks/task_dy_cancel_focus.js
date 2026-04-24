@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyIndex = require('app/dy/Index.js');
 let DyUser = require('app/dy/User.js');
@@ -37,7 +38,7 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

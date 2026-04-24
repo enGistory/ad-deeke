@@ -36,7 +36,7 @@ let Video = {
      */
     getZanCount() {
         let zan = this.getZanTag();
-        Log.log('zan', zan);
+        console.log('zan', zan);
         return Common.numDeal(zan.desc());
     },
 
@@ -79,7 +79,7 @@ let Video = {
      */
     getCommentCount() {
         let comment = this.getCommentTag();
-        Log.log('comment', comment);
+        console.log('comment', comment);
         return Common.numDeal(comment.desc());
     },
 
@@ -96,7 +96,7 @@ let Video = {
         } else {
             Common.sleep(2000 + 1000 * Math.random());
             if (UiSelector().className('android.widget.TextView').descContains('仅作者的好友可评论').isVisibleToUser(true).findOne()) {
-                Log.log('仅作者的好友可评论，不需要返回');
+                console.log('仅作者的好友可评论，不需要返回');
                 return true;
             }
             Common.back();
@@ -124,7 +124,7 @@ let Video = {
      */
     getCollectCount() {
         let collect = this.getCollectTag();
-        Log.log('collect', collect);
+        console.log('collect', collect);
         return Common.numDeal(collect.desc());
     },
 
@@ -165,7 +165,7 @@ let Video = {
      */
     getShareCount() {
         let share = this.getShareTag();
-        Log.log('share', share);
+        console.log('share', share);
         return Common.numDeal(share.desc());
     },
 
@@ -398,12 +398,12 @@ let Video = {
             info.title = params['title'];
         }
 
-        Log.log('同城数据');
+        console.log('同城数据');
         if (isCity) {
-            Log.log('同城数据1');
+            console.log('同城数据1');
             info.distance = this.getDistance();
         }
-        Log.log('同城数据结束', info);
+        console.log('同城数据结束', info);
         return info;
     },
 
@@ -421,17 +421,17 @@ let Video = {
         }
 
 
-        let bottom = Device.height() - 200 - Math.random() * 300;
+        let bottom = device.height - 200 - Math.random() * 300;
         let top = bottom - 400 - Math.random() * 200;
-        let left = Device.width() * 0.1 + Math.random() * (Device.width() * 0.8);
-        Gesture.swipe(left, bottom, left, top, 300);
+        let left = device.width * 0.1 + Math.random() * (device.width * 0.8);
+        swipe(left, bottom, left, top, 300);
         Common.sleep(2500);
 
 
         workTag = workTag.parent();
         if (workTag && !workTag.isSelected()) {
             Common.click(workTag);
-            Log.log('点击workTag');
+            console.log('点击workTag');
             Common.sleep(2000);
         }
 
@@ -452,8 +452,8 @@ let Video = {
                 }
             }
 
-            Log.log('最小赞', baseZanCount);
-            Log.log("容器", containers[videoIndex]);
+            console.log('最小赞', baseZanCount);
+            console.log("容器", containers[videoIndex]);
             //注意，这里偶尔通过tag.click点不进去
             res = containers[videoIndex].click();
         }

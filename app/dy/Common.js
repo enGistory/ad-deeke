@@ -23,7 +23,7 @@ const Common = {
      */
     sleep(time) {
         this.log("js休眠时间：" + time);
-        System.sleep(time);
+        sleep(time);
     },
 
     clickRange(tag, top, bottom) {
@@ -43,13 +43,13 @@ const Common = {
         //卡在top的上下
         if (tag.bounds().top <= top && tag.bounds().top + tag.bounds().height() > top) {
             let topY = tag.bounds().top + tag.bounds().height() - top;
-            Gesture.click(tag.bounds().left + tag.bounds().width() * Math.random(), (tag.bounds().top + 1) + (topY - 1) * Math.random());
+            click(tag.bounds().left + tag.bounds().width() * Math.random(), (tag.bounds().top + 1) + (topY - 1) * Math.random());
             return true;
         }
 
         if (tag.bounds().top < bottom && tag.bounds().top + tag.bounds().height() >= bottom) {
             let topY = bottom - tag.bounds().top;
-            Gesture.click(tag.bounds().left + tag.bounds().width() * Math.random(), tag.bounds().top + (topY - 1) * Math.random());
+            click(tag.bounds().left + tag.bounds().width() * Math.random(), tag.bounds().top + (topY - 1) * Math.random());
             return true;
         }
         return false;
@@ -114,11 +114,11 @@ const Common = {
         let height = tag.bounds().height() * (rate + Math.random() * p);
 
         try {
-            return Gesture.click(tag.bounds().left + Math.floor(width), tag.bounds().top + Math.floor(height));
+            return click(tag.bounds().left + Math.floor(width), tag.bounds().top + Math.floor(height));
         } catch (e) {
             this.log(e);
             try {
-                return Gesture.click(tag.bounds().left + Math.floor(width), tag.bounds().top + 1);
+                return click(tag.bounds().left + Math.floor(width), tag.bounds().top + 1);
             } catch (e) {
                 this.log(e);
                 return false;
@@ -132,7 +132,7 @@ const Common = {
      */
     openApp() {
         this.log('打开应用');
-        App.launch(this.packageName());//打开抖音
+        launch(this.packageName());//打开抖音
 
         let i = 5;
         while (i-- > 0) {
@@ -157,7 +157,7 @@ const Common = {
      * 返回app
      */
     backApp() {
-        App.backApp();
+        back();
     },
 
 
@@ -166,7 +166,7 @@ const Common = {
      */
     log() {
         //这里需要做日志记录处理
-        Log.log(arguments);
+        console.log(arguments);
         console.log(arguments);
     },
 
@@ -187,7 +187,7 @@ const Common = {
 
         this.log('返回次数： ' + i);
         while (i--) {
-            Gesture.back();
+            back();
             if (randTime) {
                 this.sleep(time + randTime * Math.random());
                 continue;
@@ -228,8 +228,8 @@ const Common = {
      * @returns 
      */
     swipe(type = 0, sensitivity = 1, rate = 12) {
-        const width = Device.width();
-        const height = Device.height();
+        const width = device.width;
+        const height = device.height;
 
         // 横坐标随机化，避免死板
         const x = width * (0.3 + Math.random() * 0.4); // 30%~70%屏幕宽
@@ -254,7 +254,7 @@ const Common = {
 
         // duration 随机化，200~300ms 左右
         const duration = 200 + 100 * Math.random();
-        Gesture.swipe(x, startY, x, endY, duration);
+        swipe(x, startY, x, endY, duration);
         return true;
     },
 
@@ -339,7 +339,7 @@ const Common = {
      */
     swipeMessageList(type) {
         let tag = UiSelector().className('androidx.recyclerview.widget.RecyclerView').scrollable(true).filter(v => {
-            return v.bounds().height() > Device.height() / 2;
+            return v.bounds().height() > device.height / 2;
         }).isVisibleToUser(true).findOne();
         if (type == true) {
             return tag.scrollBackward();
@@ -374,7 +374,7 @@ const Common = {
 
         this.log('开启线程监听弹窗');
         let f = function (v) {
-            return v && v.bounds() && v.bounds().top > Device.height() / 5 && v.bounds().top + v.bounds().height() < Device.height() * 0.8 && v.bounds().left > Device.width() / 10 && v.bounds().left + v.bounds().width() < Device.width() * 0.9;//只有在中间的位置才是弹窗
+            return v && v.bounds() && v.bounds().top > device.height / 5 && v.bounds().top + v.bounds().height() < device.height * 0.8 && v.bounds().left > device.width / 10 && v.bounds().left + v.bounds().width() < device.width * 0.9;//只有在中间的位置才是弹窗
         }
 
         try {

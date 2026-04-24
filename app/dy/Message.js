@@ -13,7 +13,7 @@ let Message = {
     search(account) {
         //首次打开抖音进入消息，拿不到desc信息，目前这样尝试
         let searchTag = UiSelector().className('android.widget.Button').desc('搜索').isVisibleToUser(true).findOnce() || UiSelector().className('android.widget.Button').clickable(true).isVisibleToUser(true).filter(v => {
-            return v.bounds().left > Device.width() / 2 && v.bounds().top < Device.height() / 10;
+            return v.bounds().left > device.width / 2 && v.bounds().top < device.height / 10;
         }).findOne();
         searchTag.click();
         Common.sleep(1500 + 500 * Math.random());
@@ -58,7 +58,7 @@ let Message = {
 
             for (let i in contains) {
                 if (contains[i].bounds().top < groupTag.bounds().top) {
-                    Log.log('非群聊');
+                    console.log('非群聊');
                     continue;
                 }
 
@@ -125,10 +125,10 @@ let Message = {
         let base = Math.random();
         let iBase = 1 - base;
 
-        Log.log('config', config);
+        console.log('config', config);
         //每进入这个界面，50%概率控件的“更多”没有出来，暂时这样补救
         let moreTag = UiSelector().className('android.widget.Button').desc('更多').clickable(true).isVisibleToUser(true).findOne() || UiSelector().className('android.widget.Button').clickable(true).filter(v => {
-            return v.bounds().top < Device.height() / 10 && v.bounds().left > Device.width() * 0.75;
+            return v.bounds().top < device.height / 10 && v.bounds().left > device.width * 0.75;
         }).isVisibleToUser(true).findOne();
 
         moreTag.click();
@@ -137,7 +137,7 @@ let Message = {
         let intoGroupListTag = UiSelector().className('android.widget.TextView').text('群聊成员').isVisibleToUser(true).findOne();
         Common.click(intoGroupListTag);
         Common.sleep(2000 + 1000 * Math.random());
-        Log.log(tag);
+        console.log(tag);
 
         let rpCount = 0;
         let rpContains = [];
@@ -150,7 +150,7 @@ let Message = {
             }
 
             for (let i in contains) {
-                Log.log('第几个：' + i);
+                console.log('第几个：' + i);
                 rpContains.push(contains[i].text());
                 if (rpContains[0] == rpContains[1]) {
                     rpCount++;
@@ -161,7 +161,7 @@ let Message = {
                 if (rpContains.length >= 2) {
                     rpContains.shift();
                 }
-                Log.log('rpContains', rpContains, rpCount);
+                console.log('rpContains', rpContains, rpCount);
 
                 runIndex++;
                 if (contents.includes(contains[i].text()) || machineInclude(contains[i].text())) {
@@ -170,11 +170,11 @@ let Message = {
                 }
 
                 if (config.begin >= runIndex) {
-                    Log.log('前多少名不操作', runIndex);
+                    console.log('前多少名不操作', runIndex);
                     continue;
                 }
 
-                Log.log('点击元素，准备进入个人中心');
+                console.log('点击元素，准备进入个人中心');
                 Common.click(contains[i]);
                 Common.sleep(3000 + 2000 * Math.random());
                 statistics.viewUser();
@@ -185,23 +185,23 @@ let Message = {
                     contents.push(contains[i].text());
                     continue;
                 }
-                Log.log('是否是私密账号：' + isPrivateAccount);
+                console.log('是否是私密账号：' + isPrivateAccount);
 
-                Log.log('即将进入视频');
+                console.log('即将进入视频');
                 if (Video.intoUserVideo()) {
                     //点赞
                     try {
                         if (Math.random() * 100 <= config.zanRate) {
                             Common.sleep(base * config.zanWait);
                             Video.clickZan();
-                            Log.log('点赞了');
+                            console.log('点赞了');
                             Common.sleep(iBase * config.zanWait);
                         }
 
                         if (Math.random() * 100 <= config.collectRate && !User.isFocus()) {
                             Common.sleep(base * config.collectWait);
                             Video.collect();
-                            Log.log('收藏了');
+                            console.log('收藏了');
                             Common.sleep(iBase * config.collectWait);
                         }
 
@@ -210,9 +210,9 @@ let Message = {
                             if (msg) {
                                 Common.sleep(base * config.commentWait);
                                 Video.openComment(!!Video.getCommentCount());
-                                Log.log('开启评论窗口');
+                                console.log('开启评论窗口');
                                 Comment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                                Log.log('评论了');
+                                console.log('评论了');
                                 Common.sleep(iBase * config.commentWait);
                                 Common.back(2, 800);
                             } else {
@@ -222,11 +222,11 @@ let Message = {
                             Common.back();//返回
                         }
                     } catch (e) {
-                        Log.log('错误', e);
+                        console.log('错误', e);
                         User.backHome();
                     }
                 } else {
-                    Log.log('未进入视频');
+                    console.log('未进入视频');
                 }
 
                 Common.sleep(500);
@@ -241,7 +241,7 @@ let Message = {
                 if (Math.random() * 100 <= config.privateRate) {
                     Common.sleep(base * config.privateWait);
                     if (config.privateLanv) {
-                        Log.log('私信卡片');
+                        console.log('私信卡片');
                         User.privateMsgCard();
                         Common.sleep(500);
                     } else {
@@ -249,7 +249,7 @@ let Message = {
                     }
                     Common.sleep(iBase * config.privateWait);
                 }
-                Log.log('设置已经操作的账号：' + contains[i].text());
+                console.log('设置已经操作的账号：' + contains[i].text());
                 machineSet(contains[i].text());
                 contents.push(contains[i].text());
                 Common.sleep(300);
@@ -261,7 +261,7 @@ let Message = {
                 return true;
             }
             Common.swipeFansGroupListOp();
-            Log.log('滑动');
+            console.log('滑动');
             Common.sleep(1000 + 1000 * Math.random());
         }
     }

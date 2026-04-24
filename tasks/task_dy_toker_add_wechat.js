@@ -1,12 +1,13 @@
+require('common/adapter.js');
 let tCommon = {
     openApp() {
-        App.launch('com.tencent.mm');//打开抖音
+        launch('com.tencent.mm');//打开抖音
         this.sleep(8000);
     },
 
     sleep(time) {
-        time > 200 ? Log.log("js休眠时间：" + time) : null;
-        System.sleep(time);
+        time > 200 ? console.log("js休眠时间：" + time) : null;
+        sleep(time);
     },
 
     back(i, time, randTime) {
@@ -14,7 +15,7 @@ let tCommon = {
             i = 1;
         }
         while (i--) {
-            Gesture.back();
+            back();
             if (!time) {
                 this.sleep(700 + Math.random() * 200);
                 continue;
@@ -39,11 +40,11 @@ let tCommon = {
         let height = tag.bounds().height() * rate + Math.random() * (tag.bounds().height() * p);
 
         try {
-            Gesture.click(tag.bounds().left + Math.round(width), tag.bounds().top + Math.round(height));
+            click(tag.bounds().left + Math.round(width), tag.bounds().top + Math.round(height));
         } catch (e) {
             this.log(e);
             try {
-                Gesture.click(tag.bounds().left + Math.round(width), tag.bounds().top);
+                click(tag.bounds().left + Math.round(width), tag.bounds().top);
             } catch (e) {
                 this.log(e);
                 return false;
@@ -56,12 +57,12 @@ let tCommon = {
 
     showToast(msg) {
         System.toast(msg);
-        Log.log(msg);
+        console.log(msg);
     },
 
     log() {
         //这里需要做日志记录处理
-        Log.log(arguments);
+        console.log(arguments);
     },
 };
 
@@ -74,12 +75,12 @@ let task = {
         while (i++ < 5) {
             let homeTag = UiSelector().text("微信").findOnce();
             if (!homeTag || !homeTag.parent() || !homeTag.parent().isVisibleToUser()) {
-                Log.log(UiSelector().text('微信').findOnce());
+                console.log(UiSelector().text('微信').findOnce());
                 tCommon.back();
                 tCommon.sleep(1000);
                 continue;
             }
-            Log.log("找到了homeTag");
+            console.log("找到了homeTag");
             break;
         }
         return true;
@@ -89,14 +90,14 @@ let task = {
             this.intoHome();
             try {
                 if (storage.get('task_dy_toker_add_wechat_' + mobile, 'bool')) {
-                    Log.log('已经添加了：' + mobile);
+                    console.log('已经添加了：' + mobile);
                     continue;
                 }
                 this.runTask(mobile);
                 storage.set('task_dy_toker_add_wechat_' + mobile, true);
                 tCommon.sleep(second * 1000 + second * 1000 * Math.random());
             } catch (e) {
-                Log.log(e);
+                console.log(e);
             }
             this.backHome();
         }
@@ -114,7 +115,7 @@ let task = {
         let wechatTag = UiSelector().text('微信').findOne();
         if (!wechatTag.isSelected()) {
             tCommon.click(wechatTag);
-            System.sleep(1000 + 1000 * Math.random());
+            sleep(1000 + 1000 * Math.random());
         }
     },
 
@@ -125,7 +126,7 @@ let task = {
         }
 
         tCommon.click(addTag);
-        System.sleep(1000 + 1000 * Math.random());
+        sleep(1000 + 1000 * Math.random());
 
         let addWechatTag = UiSelector().text('添加朋友').findOne();
         if (!addWechatTag) {
@@ -133,14 +134,14 @@ let task = {
         }
 
         tCommon.click(addWechatTag.parent().parent());
-        System.sleep(1000 + 1000 * Math.random());
+        sleep(1000 + 1000 * Math.random());
 
         let tag = UiSelector().className('android.widget.ListView').id('android:id/list').isVisibleToUser(true).findOne();
 
         let inputTag = tag.children().getChildren(0);
-        Gesture.click(inputTag.bounds().left + inputTag.bounds().width() * (0.6 * Math.random() + 0.2), inputTag.bounds().top + inputTag.bounds().height() * (0.6 * Math.random() + 0.2));
+        click(inputTag.bounds().left + inputTag.bounds().width() * (0.6 * Math.random() + 0.2), inputTag.bounds().top + inputTag.bounds().height() * (0.6 * Math.random() + 0.2));
 
-        System.sleep(1000 + 1000 * Math.random());
+        sleep(1000 + 1000 * Math.random());
 
         let input = UiSelector().className('android.widget.EditText').filter(v => {
             return v.isEditable();
@@ -150,41 +151,41 @@ let task = {
         }
         System.setClip(mobile);
         input.paste();
-        System.sleep(1000 + 1000 * Math.random());
+        sleep(1000 + 1000 * Math.random());
 
         let btn = UiSelector().text('搜索:' + mobile).findOne();
         if (!btn) {
             throw new Error('找不到btn');
         }
         tCommon.click(btn);
-        System.sleep(3000 + 3000 * Math.random());
+        sleep(3000 + 3000 * Math.random());
 
 
         let btnAdd = UiSelector().text('添加到通讯录').findOne();
         if (!btnAdd) {
             if (UiSelector().text('该用户不存在').findOne()) {
-                Log.log('找不到账号：' + mobile);
+                console.log('找不到账号：' + mobile);
                 tCommon.back(2);
                 return true;
             }
             throw new Error('找不到btnAdd');
         }
         tCommon.click(btnAdd);
-        System.sleep(2000 + 2000 * Math.random());
+        sleep(2000 + 2000 * Math.random());
 
         let sendTag = UiSelector().text('发送').findOne();
         if (!sendTag) {
             throw new Error('找不到sendTag');
         }
         tCommon.click(sendTag);
-        System.sleep(4000 + 3000 * Math.random());
+        sleep(4000 + 3000 * Math.random());
         tCommon.back(3);
     }
 }
 
 
 let accounts = storage.get('task_dy_toker_add_wechat_mobile');
-Log.log('accounts', accounts);
+console.log('accounts', accounts);
 if (!accounts) {
     tCommon.showToast('你取消了执行');
     //console.hide();();
@@ -204,13 +205,13 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e, '遇到错误，即将自动重启');
+        console.log(e, '遇到错误，即将自动重启');
         try {
             tCommon.showToast("遇到错误，即将自动重启");
             tCommon.sleep(3000);
             task.backHome();
         } catch (e) {
-            Log.log('启停bug', e);
+            console.log('启停bug', e);
         }
     }
 }

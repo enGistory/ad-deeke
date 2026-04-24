@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/dy/Common");
 let DyIndex = require("app/dy/Index");
 let DySearch = require("app/dy/Search");
@@ -42,8 +43,8 @@ let task = {
     },
 
     testTask(douyin, preIndex) {
-        Log.log('账号：', douyin);
-        Log.log('preIndex:', preIndex);
+        console.log('账号：', douyin);
+        console.log('preIndex:', preIndex);
         if (!tCommon.getRemark(douyin)) {
             //首先进入页面
             DyIndex.intoSearchPage();
@@ -72,7 +73,7 @@ let task = {
             let rp = 0;//为1则表示完成
             DyLive.openUserList();
             let onlineTag = UiSelector().descContains('在线观众').filter((v) => {
-                return v && v.bounds() && v.bounds().top && v.bounds().width() && v.bounds().height() && v.bounds().top + v.bounds().height() < Device.height();
+                return v && v.bounds() && v.bounds().top && v.bounds().width() && v.bounds().height() && v.bounds().top + v.bounds().height() < device.height;
             }).findOneBy(2000);
 
             if (!onlineTag) {
@@ -85,19 +86,19 @@ let task = {
                 if (users.length == 0) {
                     tCommon.back();
                     tCommon.sleep(1000);
-                    Log.log('无数据');
+                    console.log('无数据');
                     break;
                 }
 
                 if (rp == 1) {
                     tCommon.back();
                     tCommon.sleep(1000);
-                    Log.log('扫描完了');
+                    console.log('扫描完了');
                     break;
                 }
 
                 for (let k in users) {
-                    Log.log('index', ignoreIndex, users[k]);
+                    console.log('index', ignoreIndex, users[k]);
                     if (parseInt(k) == 0) {
                         continue;
                     }
@@ -107,7 +108,7 @@ let task = {
                     }
 
                     if (!tCommon.click(users[k], 0.25)) {
-                        Log.log('边界超出');
+                        console.log('边界超出');
                         continue;
                     }
 
@@ -115,7 +116,7 @@ let task = {
                     let nickname = DyLive.getNickname();
 
                     if (nickname == '') {
-                        Log.log('没有点击成功');
+                        console.log('没有点击成功');
                         rp = 1;
                         break;
                     }
@@ -123,25 +124,25 @@ let task = {
                     if (this.nicknames.includes(nickname)) {
                         tCommon.back();
                         tCommon.sleep(800);
-                        Log.log('重复-');
+                        console.log('重复-');
                         continue;
                     }
 
                     if (machine.get('task_dy_toker_live_' + douyin + '_' + nickname, 'bool')) {
-                        Log.log('重复');
+                        console.log('重复');
                         tCommon.back();
                         tCommon.sleep(800);
                         continue;
                     }
 
-                    Log.log('开始操作用户：', nickname, machine.get('task_dy_toker_live_' + douyin + '_' + nickname, 'bool'));
+                    console.log('开始操作用户：', nickname, machine.get('task_dy_toker_live_' + douyin + '_' + nickname, 'bool'));
                     this.nicknames.push(nickname);
                     machine.set('task_dy_toker_live_' + douyin + '_' + nickname, true);
-                    Log.log('设置后：' + machine.get('task_dy_toker_live_' + douyin + '_' + nickname, 'bool'));
-                    Log.log('进入粉丝列表');
+                    console.log('设置后：' + machine.get('task_dy_toker_live_' + douyin + '_' + nickname, 'bool'));
+                    console.log('进入粉丝列表');
                     DyLive.intoFansPage();
                     if (DyUser.isPrivate()) {
-                        Log.log('私密账号');
+                        console.log('私密账号');
                         tCommon.back(1, 1000);
                         continue;
                     }
@@ -159,41 +160,41 @@ let task = {
                         }
 
                     } catch (e) {
-                        Log.log(e);
+                        console.log(e);
                     }
 
                     //开始操作评论
                     let comment_user_video_rate = machine.get('task_dy_toker_live_comment_user_video_rate', 'int');
                     if (comment_user_video_rate > Math.random() * 100 && DyVideo.intoUserVideo()) {
-                        Log.log('有视频，直接操作视频引流');
+                        console.log('有视频，直接操作视频引流');
                         try {
                             DyVideo.clickZan();
                             tCommon.sleep(1000);
                             let msg = this.getMsg(0, DyVideo.getContent());
                             if (msg) {
                                 DyVideo.openComment(!!DyVideo.getCommentCount());
-                                Log.log('开启评论窗口');
+                                console.log('开启评论窗口');
                                 DyComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                                Log.log('评论了');
+                                console.log('评论了');
                                 tCommon.back(2);
                             } else {
                                 tCommon.back();//从视频页面到用户页面
                             }
                         } catch (e) {
-                            Log.log('异常了', e);
+                            console.log('异常了', e);
                             tCommon.sleep(2000);
                             DyUser.backHome();
                         }
                     }
 
                     tCommon.sleep(1000);
-                    Log.log('back 1');
+                    console.log('back 1');
                     tCommon.back();
                     System.toast('操作间隔：' + machine.get('task_dy_toker_live_focus_rate', 'int'));
                     tCommon.sleep(machine.get('task_dy_toker_live_focus_rate', 'int') * 1000);
                 }
 
-                Log.log('下一页');
+                console.log('下一页');
                 DyLive.swipeFansList();
                 tCommon.sleep(3000 + 1000 * Math.random());
             }
@@ -239,7 +240,7 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

@@ -22,9 +22,9 @@ let baiduWenxin = {
         for (let i in data) {
             if (data[i].indexOf('event:conversation.message.completed') == 0) {
                 let temp = JSON.parse(data[i].substring("event:conversation.message.completed\ndata:".length));
-                Log.log('完成的', temp);
+                console.log('完成的', temp);
                 if (temp.type == 'answer') {
-                    Log.log('回复', temp);
+                    console.log('回复', temp);
                     return temp.content;
                 }
             }
@@ -72,7 +72,7 @@ let baiduWenxin = {
             Authorization: 'Bearer ' + res.access_token,
         });
 
-        Log.log('返回内容', params, result);
+        console.log('返回内容', params, result);
         return this.getResultContent(result);
     },
 
@@ -128,7 +128,7 @@ let baiduWenxin = {
             Authorization: 'Bearer ' + res.access_token,
         });
 
-        Log.log('chat返回', params, result);
+        console.log('chat返回', params, result);
         return this.getResultContent(result);
     },
 
@@ -177,7 +177,7 @@ let baiduWenxin = {
             Authorization: 'Bearer ' + res.access_token,
         });
 
-        Log.log('chat内容', params, result);
+        console.log('chat内容', params, result);
         return this.getResultContent(result);
     }
 }

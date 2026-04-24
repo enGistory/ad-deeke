@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require('app/dy/Common.js');
 let DyIndex = require('app/dy/Index.js');
 let DySearch = require('app/dy/Search.js');
@@ -14,7 +15,7 @@ let task = {
     count: 10,
     run(keyword, kws) {
         this.kws = tCommon.splitKeyword(kws);
-        Log.log('keyword', keyword, this.count, this.kws);
+        console.log('keyword', keyword, this.count, this.kws);
         return this.testTask(keyword);
     },
 
@@ -54,7 +55,7 @@ let task = {
         while (true) {
             tCommon.sleep(1000 + 1000 * Math.random());
             if (DyVideo.isLiving()) {
-                Log.log('直播');
+                console.log('直播');
                 tCommon.sleep(1000 + Math.random() * 1000);
                 DyVideo.next();
                 continue;
@@ -63,7 +64,7 @@ let task = {
             //判断是不是评论窗口卡主
             let closeTag = UiSelector().clickable(true).desc('关闭').isVisibleToUser(true).findOne();
             if (closeTag) {
-                Log.log('评论窗口');
+                console.log('评论窗口');
                 tCommon.click(closeTag);
                 continue;
             }
@@ -74,7 +75,7 @@ let task = {
 
             let md5 = Encrypt.md5(nickname + "_" + title);
             if (machine.get('task_dy_search_inquiry_' + md5, 'bool') || commentCount <= 0) {
-                Log.log('重复视频');
+                console.log('重复视频');
                 DyVideo.next();
                 continue;
             }
@@ -86,30 +87,30 @@ let task = {
             //刷视频
             if (DyVideo.getProcessBar()) {
                 let sleepSec = 10 + 10 * Math.random() - 5;
-                Log.log('休眠' + sleepSec + 's');
+                console.log('休眠' + sleepSec + 's');
                 tCommon.sleep(sleepSec * 1000);//最后减去视频加载时间  和查询元素的时间
             } else {
                 let sleepSec = (5 + 10 * Math.random() - 5);
-                Log.log('休眠' + sleepSec + 's');
+                console.log('休眠' + sleepSec + 's');
                 tCommon.sleep(sleepSec * 1000);//最后减去视频加载时间  和查询元素的时间
             }
 
-            Log.log('看看是不是广告');
+            console.log('看看是不是广告');
             if (DyVideo.viewDetail()) {
                 DyVideo.next();
-                Log.log('是广告');
+                console.log('是广告');
                 continue;
             } else {
-                Log.log('不是广告，准备进入主页');
+                console.log('不是广告，准备进入主页');
             }
 
             DyVideo.openComment(!!commentCount);
             tCommon.sleep(2000 + 2000 * Math.random());
             let rpCount = 0;
             while (true) {
-                Log.log('获取评论列表-开始');
+                console.log('获取评论列表-开始');
                 let comments = DyComment.getList();
-                Log.log('获取到了评论列表：' + comments.length);
+                console.log('获取到了评论列表：' + comments.length);
                 if (comments.length === 0) {
                     break;
                 }
@@ -117,9 +118,9 @@ let task = {
                 let contains = [];
                 let rp = 0;
                 for (let i in comments) {
-                    Log.log('title', comments[i].nickname, comments[i].content);
+                    console.log('title', comments[i].nickname, comments[i].content);
                     if (!comments[i].content) {
-                        Log.log('没有内容');
+                        console.log('没有内容');
                         continue;
                     }
 
@@ -129,7 +130,7 @@ let task = {
                     }
                     contains.push(comments[i].nickname + '_' + comments[i].content);
                     let ctn = this.contains(comments[i].content);
-                    Log.log('ctn', ctn);
+                    console.log('ctn', ctn);
                     if (!ctn) {
                         continue;
                     }
@@ -141,18 +142,18 @@ let task = {
 
                     try {
                         DyComment.clickZan(comments[i]);
-                        Log.log('点击了赞');
+                        console.log('点击了赞');
                         tCommon.sleep(1000 + 1000 * Math.random());
                     } catch (e) {
-                        Log.log(e, '赞找不到了');
+                        console.log(e, '赞找不到了');
                     }
                     DyComment.intoUserPage(comments[i]);
-                    Log.log('进入用户主页-2');
+                    console.log('进入用户主页-2');
                     let userNickname;
                     try {
                         userNickname = DyUser.getNickname();////////操作   进入用户主页
                     } catch (e) {
-                        Log.log(e, '继续');
+                        console.log(e, '继续');
                         if (e.toString().indexOf('找不到昵称') !== -1) {
                             continue;
                         }
@@ -173,20 +174,20 @@ let task = {
                             let msg = this.getMsg(0, DyVideo.getContent());
                             if (msg) {
                                 DyVideo.openComment(!!DyVideo.getCommentCount());
-                                Log.log('开启评论窗口');
+                                console.log('开启评论窗口');
                                 DyComment.commentMsg(msg.msg);///////////////////////////////////操作  评论视频
-                                Log.log('评论了');
+                                console.log('评论了');
                                 tCommon.back(2, 800);
                             } else {
                                 tCommon.back();//从视频页面到用户页面
                             }
                         } catch (e) {
                             //异常了，回到主要
-                            Log.log('操作异常了', e);
+                            console.log('操作异常了', e);
                             DyUser.backHome();
                         }
                     } else {
-                        Log.log('未进入视频');
+                        console.log('未进入视频');
                     }
 
                     tCommon.back();
@@ -196,16 +197,16 @@ let task = {
                 if (rp === comments.length) {
                     rpCount++;
                     if (rpCount >= 3) {
-                        Log.log('rp', rp, rpCount);
+                        console.log('rp', rp, rpCount);
                         break;
                     }
                 } else {
                     rpCount = 0;
                 }
 
-                Log.log('滑动评论');
+                console.log('滑动评论');
                 if (!tCommon.swipeCommentListOp()) {
-                    Log.log('到底了');
+                    console.log('到底了');
                     break;
                 }
                 tCommon.sleep(2000);
@@ -232,7 +233,7 @@ if (!kws) {
 }
 
 task.count = machine.get('task_dy_search_inquiry_count', 'int');
-Log.log("count: " + task.count);
+console.log("count: " + task.count);
 
 tCommon.openApp();
 //开启线程  自动关闭弹窗
@@ -255,7 +256,7 @@ while (true) {
 
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         tCommon.closeAlert(1);
         tCommon.backHome();
     }

@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let storage = require('common/storage.js');
 let mConfig = require('config/config.js');
 
@@ -8,7 +9,7 @@ let mHttp = {
         };
 
         //dev环境判断
-        //Log.log('app.versionName', app.versionName);
+        //console.log('app.versionName', app.versionName);
         if (System.currentVersionName() == '6.3.5') {
             //config.url = 'http://192.168.10.57/';
             //config.url = 'http://192.168.43.146/';
@@ -29,9 +30,9 @@ let mHttp = {
     postBase(controller, action, data, type) {
         let config = this.getConfig();
         if (type) {
-            Log.log(config.url + controller + '/' + action);
+            console.log(config.url + controller + '/' + action);
         }
-        //Log.log(controller + '/' + action);
+        //console.log(controller + '/' + action);
         if (data.mobile) {
             config.mobile = data.mobile;
         }
@@ -54,21 +55,21 @@ let mHttp = {
         try {
             if (type === 1) {
                 result = res.body.string();
-                Log.log('服务器返回：', result);
+                console.log('服务器返回：', result);
             } else {
                 result = res.body.json();
             }
         } catch (e) {
-            Log.log(e);
+            console.log(e);
         }
         if (result.code !== 0) {
-            Log.log(controller + '/' + action, params, result);
+            console.log(controller + '/' + action, params, result);
         }
 
         if (action === 'getDateData') {
-            Log.log(controller + '/' + action, params, result.length);
+            console.log(controller + '/' + action, params, result.length);
         } else {
-            Log.log(controller + '/' + action, params, result);
+            console.log(controller + '/' + action, params, result);
         }
 
         return result;
@@ -96,7 +97,7 @@ let mHttp = {
                 let tmp = data.files[k].split('/');
                 params['file' + k] = [tmp[tmp.length - 1] + '.' + jsonParams.ext, data.files[k]];
             }
-            Log.log(params);
+            console.log(params);
             params.content = Security.base64_encode(encodeURIComponent(content));
             res = http.postMultipart(url + controller + '/' + action, params);
         } else {
@@ -143,7 +144,7 @@ let mHttp = {
             //断网的情况下 更新已存在
             if (res === null) {
                 let allFiles = files.listDir('/sdcard/dke/apk/');
-                Log.log(allFiles);
+                console.log(allFiles);
                 let maxFile = allFiles[0];
                 for (let f in allFiles) {
                     if (allFiles[f] > maxFile) {
@@ -156,7 +157,7 @@ let mHttp = {
             if (noUpdateShow) {
                 _this.is_alert = true;
             }
-            Log.log(res);
+            console.log(res);
             if (res.code == 0) {
                 let newVersionApk = /[\d\.]+apk/.exec(res.data.url)[0];
                 Dialogs.confirm("确定更新" + mConfig.name + "吗？", "", function (value) {

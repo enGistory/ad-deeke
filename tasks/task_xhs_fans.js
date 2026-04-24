@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let storage = require("common/storage.js");
 let machine = require("common/machine.js");
 let Common = require("app/xhs/Common.js");
@@ -36,7 +37,7 @@ let task = {
             op: storage.getArray('task_xhs_fans_op'),//0关注，1私信，2首作品点赞
         }
 
-        Log.log('config', config);
+        console.log('config', config);
         this.log();
         this.tokerFans(config);
     },
@@ -47,15 +48,15 @@ let task = {
         }).isVisibleToUser(true).waitFindOne();//粉丝或者关注界面
 
         let nicknameErrorCount = 0;
-        Log.log("选择的内容", selectedTag);
+        console.log("选择的内容", selectedTag);
 
         let selectText = selectedTag.desc();//粉丝已选定、关注已选定
         let arr = [];
         let stopMarkCount = 0;
-        Log.log('总数量：' + config.runCount);
+        console.log('总数量：' + config.runCount);
         let showAll = false;//还没有点击 “查看全部”
         let minTop = selectedTag.bounds().top + selectedTag.bounds().height();
-        Log.log('最低top是：', minTop);
+        console.log('最低top是：', minTop);
         let containsCountError = 0;
 
         while (true) {
@@ -64,7 +65,7 @@ let task = {
                     return v && v.parent() != null && v.parent().className() == 'androidx.recyclerview.widget.RecyclerView';
                 }).find();
 
-                Log.log('容器数量：' + contains.length);
+                console.log('容器数量：' + contains.length);
                 if (contains.length === 0) {
                     if (containsCountError++ >= 3) {
                         throw new Error('3次容器数量为0');
@@ -85,7 +86,7 @@ let task = {
                     //let focusTag = childs.findOne(UiSelector().className('android.widget.TextView').textContains('关注'));
 
                     if (!nicknameTag) {
-                        Log.log("找不到昵称", contains[i]);
+                        console.log("找不到昵称", contains[i]);
                         if (nicknameErrorCount++ >= 3) {
                             return true;//完成
                         }
@@ -94,9 +95,9 @@ let task = {
 
                     nicknameErrorCount = 0;
                     let nickname = nicknameTag.text();
-                    Log.log('开始操作昵称', nickname, nicknameTag);
+                    console.log('开始操作昵称', nickname, nicknameTag);
                     if (arr.indexOf(nickname) != -1) {
-                        Log.log('重复昵称', nickname);
+                        console.log('重复昵称', nickname);
                         if (stopMarkCount++ >= 3) {
                             return true;
                         }
@@ -113,19 +114,19 @@ let task = {
                         let workTag = childs.findOne(UiSelector().className('android.widget.TextView').textContains('笔记').filter(v => {
                             return v.parent() != null && v.parent().className() == 'android.widget.LinearLayout';
                         }));
-                        Log.log('workTag', workTag);
+                        console.log('workTag', workTag);
                         let fansTag = childs.findOne(UiSelector().className('android.widget.TextView').textContains('粉丝').filter(v => {
                             return v.parent() != null && v.parent().className() == 'android.widget.LinearLayout';
                         }));
                         let workCount = User.getListWorkCount(workTag);
                         if (workCount < config.minWork) {
-                            Log.log('作品数量不合格：', workCount, config.minWork);
+                            console.log('作品数量不合格：', workCount, config.minWork);
                             continue;
                         }
 
                         let fansCount = User.getListFansCount(fansTag);
                         if (fansCount < config.minFans || fansCount > config.maxFans) {
-                            Log.log('粉丝数量不合格：', fansCount, config.minFans, config.maxFans);
+                            console.log('粉丝数量不合格：', fansCount, config.minFans, config.maxFans);
                             continue;
                         }
                     }
@@ -134,7 +135,7 @@ let task = {
                     Common.sleep(3000 + 2000 * Math.random());//进入了主页
                     let fansCount = User.getFansCount();
                     if (fansCount < config.minFans || fansCount > config.maxFans) {
-                        Log.log('作品:数量不合格：', fansCount, config.minFans, config.maxFans);
+                        console.log('作品:数量不合格：', fansCount, config.minFans, config.maxFans);
                         Common.back();
                         continue;
                     }
@@ -148,7 +149,7 @@ let task = {
 
                         //是否点赞  
                         if (config.op.indexOf('2') != -1) {
-                            Log.log('点赞了');
+                            console.log('点赞了');
                             Common.sleep(1000 + 1000 * Math.random());
                             Work.zan();
                         }
@@ -156,7 +157,7 @@ let task = {
                         Common.sleep(config.workWait * 0.3);
                         Common.back();//有时候会出现不能返回的情况，小红薯的设计bug  比如点击关注之后，出现了 “关注他的人也关注了”的列表，返回之后，只是关闭了这个，而没有真正返回
                         Common.sleep(1000 + 1000 * Math.random());
-                        Log.log('从视频页面返回到主页');
+                        console.log('从视频页面返回到主页');
                     }
 
                     //这里防止视频页面没有进去，但是已经返回到了列表页
@@ -168,7 +169,7 @@ let task = {
                     Common.sleep(config.homeWait * 0.8);
 
                     if (config.op.indexOf('0') != -1) {
-                        Log.log('准备关注');
+                        console.log('准备关注');
                         User.focus();
                         Common.sleep(2000 + 2000 * Math.random());
                     }
@@ -176,12 +177,12 @@ let task = {
                     if (config.op.indexOf('1') != -1) {
                         let ttt = this.getMsg(1, nickname);
                         let msg = ttt ? ttt.msg : '';
-                        Log.log('准备私信', msg);
+                        console.log('准备私信', msg);
                         User.privateMsg(msg);
                         Common.sleep(1500 + 1000 * Math.random());
                     }
 
-                    Log.log('剩余数量：' + config.runCount);
+                    console.log('剩余数量：' + config.runCount);
 
                     if (config.runCount-- <= 0) {
                         return true;
@@ -196,7 +197,7 @@ let task = {
                     if (UiSelector().className('android.view.View').isVisibleToUser(true).descContains('头像').findOne()) {
                         Common.back();//有时候会出现不能返回的情况，小红薯的设计bug
                     }
-                    Log.log('返回到了主界面');
+                    console.log('返回到了主界面');
                 }
 
                 if (!showAll) {
@@ -206,7 +207,7 @@ let task = {
                     }).isVisibleToUser(true).findOne();
 
                     if (showAllTag) {
-                        Log.log('点击“查看全部”');
+                        console.log('点击“查看全部”');
                         Common.click(showAllTag);
                         Common.sleep(2000 + 1000 * Math.random());
                         showAll = true;
@@ -223,7 +224,7 @@ let task = {
                 User.swipeFans(selectText);
                 Common.sleep(1000 + 1000 * Math.random());
             } catch (e) {
-                Log.log('异常了~', e);
+                console.log('异常了~', e);
                 if (UiSelector().className('android.view.ViewGroup').descContains('已选定').filter(v => {
                     return v.desc().indexOf('粉丝') !== -1 || v.desc().indexOf('关注') !== -1;
                 }).isVisibleToUser(true).findOne()) {

@@ -1,3 +1,4 @@
+require('common/adapter.js');
 let tCommon = require("app/xhs/Common");
 const DyUser = require('app/xhs/User.js');
 let storage = require("common/storage");
@@ -30,7 +31,7 @@ let task = {
 
     testTask(accounts, second, ops) {
         //首先进入点赞页面
-        Log.log('账号：', accounts, ops);
+        console.log('账号：', accounts, ops);
         for (let i in accounts) {
             if (i < this.index) {
                 continue;
@@ -41,22 +42,22 @@ let task = {
                 App.gotoIntent('xhsdiscover://user/' + accounts[i]);//5f12d8cf0000000001004c15
                 tCommon.sleep(5000 + 3000 * Math.random());
                 if (ops.includes("1")) {
-                    Log.log('私信');
+                    console.log('私信');
                     DyUser.privateMsg(this.getMsg(1, DyUser.getNickname()).msg);
                     tCommon.sleep(500 + 1000 * Math.random());
                 }
 
                 if (ops.includes("0")) {
-                    Log.log('关注');
+                    console.log('关注');
                     DyUser.focus();
                 }
             } catch (e) {
-                Log.log(e);
+                console.log(e);
             }
 
             this.index++;
             let s = (second / 2 + second / 2 * Math.random());
-            Log.log('休眠' + s + '秒')
+            console.log('休眠' + s + '秒')
             tCommon.sleep(s * 1000);
             tCommon.backHomeOnly();
             tCommon.sleep(2000 * Math.random() + 500);
@@ -69,7 +70,7 @@ let task = {
 }
 
 let accounts = storage.get('task_xhs_toker_uid_account');
-Log.log('accounts', accounts);
+console.log('accounts', accounts);
 if (!accounts) {
     tCommon.showToast('你取消了执行');
     //console.hide();();
@@ -91,12 +92,12 @@ while (true) {
         }
         tCommon.sleep(3000);
     } catch (e) {
-        Log.log(e);
+        console.log(e);
         try {
             tCommon.showToast("遇到错误，即将自动重启");
             tCommon.sleep(3000);
         } catch (e) {
-            Log.log('启停bug', e);
+            console.log('启停bug', e);
         }
     }
 }
@@ -104,5 +105,5 @@ while (true) {
 try {
     Engines.closeAll();
 } catch (e) {
-    Log.log('停止脚本');
+    console.log('停止脚本');
 }

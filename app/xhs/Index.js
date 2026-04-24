@@ -9,7 +9,7 @@ let Index = {
 
         for (let i in cityTags) {
             if (this.isCity(cityTags[i].desc())) {
-                Log.log('进入同城', cityTags[i]);
+                console.log('进入同城', cityTags[i]);
                 if (cityTags[i].isSelected()) {
                     return true;
                 }
@@ -33,22 +33,22 @@ let Index = {
 
     swipe() {
         let tag = UiSelector().className('androidx.recyclerview.widget.RecyclerView').filter(v => {
-            return v.bounds().top > 0 && v.bounds().width() >= Device.width() - 1;
+            return v.bounds().top > 0 && v.bounds().width() >= device.width - 1;
         }).scrollable(true).isVisibleToUser(true).findOne();
 
         if (tag) {
             tag.scrollForward();
             return true;
         }
-        Log.log('滑动失败');
+        console.log('滑动失败');
         return false;
     },
 
     intoIndex() {
         let indexTag = UiSelector().descContains('首页').className('android.view.ViewGroup').isVisibleToUser(true).findOne();
-        Log.log('indexTag', indexTag);
+        console.log('indexTag', indexTag);
         if (!indexTag) {
-            Log.log('进入首页失败');
+            console.log('进入首页失败');
             return false;
         }
 
@@ -59,9 +59,9 @@ let Index = {
         //}
 
         let foundTag = UiSelector().descContains('发现').className('androidx.appcompat.app.ActionBar$Tab').isVisibleToUser(true).findOne();
-        Log.log('foundTag', foundTag.bounds());
+        console.log('foundTag', foundTag.bounds());
         if (!foundTag) {
-            Log.log('进入发现失败');
+            console.log('进入发现失败');
             return false;
         }
 
@@ -131,7 +131,7 @@ let Index = {
     intoSearchPage() {
         Common.sleep(3000);
         let searchTag = UiSelector().className('android.widget.Button').desc('搜索').isVisibleToUser(true).findOneBy(5000);
-        Log.log(searchTag);
+        console.log(searchTag);
         if (!searchTag) {
             throw new Error('找不到搜索框，无法进入搜索页');
         }
@@ -150,7 +150,7 @@ let Index = {
             throw new Error('找不到搜索框，无法进入搜索页');
         }
         iptTag.setText(account);
-        Log.log('输入内容', account);
+        console.log('输入内容', account);
         Common.sleep(2000 + 2000 * Math.random());
 
         let btnTag = UiSelector().className('android.widget.Button').text('搜索').isVisibleToUser(true).findOne();
@@ -160,14 +160,14 @@ let Index = {
         Common.click(btnTag, 0.15);
 
         Common.sleep(4000 + 3000 * Math.random());
-        Log.log('点击搜索');
+        console.log('点击搜索');
 
         let userTag = UiSelector().className('android.widget.TextView').textContains(keyword).isVisibleToUser(true).findOne();
         if (!userTag) {
             throw new Error('没有找到用户');
         }
         Common.click(userTag.parent(), 0.15);
-        Log.log('点击用户入口');
+        console.log('点击用户入口');
         Common.sleep(3000 + 3000 * Math.random());
     }
 }
